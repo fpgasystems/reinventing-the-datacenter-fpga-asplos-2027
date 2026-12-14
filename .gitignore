@@ -1,0 +1,14 @@
+/docs/
+/env/
+build_hw/
+build_sw/
+builds/
+*.dcp
+*.bit
+*.pdi
+*.bin
+*.ltx
+.Xil/
+vivado*.jou
+vivado*.log
+__pycache__/

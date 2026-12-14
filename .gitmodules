@@ -1,0 +1,4 @@
+[submodule "coyote"]
+	path = coyote
+	url = https://github.com/fpgasystems/Coyote.git
+	branch = artefacts/asplos-2027
