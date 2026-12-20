@@ -84,12 +84,11 @@ def label_box(ax, text, side='left', font=FONT):
 
 
 def save(fig, fig_dir, name):
-    """Write <fig_dir>/pdf/<name>.pdf and <fig_dir>/png/<name>.png."""
+    """Write <fig_dir>/<name>.pdf and <fig_dir>/<name>.png."""
+    os.makedirs(fig_dir, exist_ok=True)
     paths = []
     for ext in ('pdf', 'png'):
-        out_dir = os.path.join(fig_dir, ext)
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, f'{name}.{ext}')
+        path = os.path.join(fig_dir, f'{name}.{ext}')
         fig.savefig(path, bbox_inches='tight', dpi=PNG_DPI if ext == 'png' else None)
         paths.append(path)
     return paths
