@@ -39,7 +39,7 @@ message("*** DFX Partial Reconfiguration Latency Benchmark [Software] ***")
 
 set(TARGET_DIR "${CMAKE_SOURCE_DIR}/src/")
 
-set(EXEC dfx_bench)
+set(EXEC test_reconfig_latency)
 add_executable(${EXEC} ${TARGET_DIR}/main.cpp)
 
 target_link_libraries(${EXEC} PUBLIC Coyote)

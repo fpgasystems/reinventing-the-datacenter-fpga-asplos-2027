@@ -28,8 +28,9 @@ Program the build's full image (bitstreams/cyt_top.bit or .pdi) and load the dri
     python3 scripts/run_dfx_bench.py hw/builds/build_u55c_aes_200k                 # compressed image
     python3 scripts/run_dfx_bench.py hw/builds/build_u55c_aes_200k --uncompressed
 
-Runs sw/build_sw/dfx_bench, which loads bitstreams/config_0/vfpga_c0_0{,_uncompressed}.{bin,pdi} --iters times,
-and reads the time of each reconfiguration from the kernel log (`sudo dmesg`, driver built with COYOTE_DEBUG=1):
+Runs sw/build_sw/test_reconfig_latency, which loads bitstreams/config_0/vfpga_c0_0{,_uncompressed}.{bin,pdi} --iters times and
+checks the app against a software reference after each reconfiguration (if a check fails, the run stops without a CSV).
+Reads the time of each reconfiguration from the kernel log (`sudo dmesg`, driver built with COYOTE_DEBUG=1):
 "app reconfiguration hardware time <t> us", from the start of the bitstream transfer to the end-of-startup interrupt.
 Writes results/dfx_<device>_<app>_<lut_k>k_<compressed|uncompressed>.csv, one row per reconfiguration, with the
 end-of-startup wait the driver set (eost_cycles, from /sys/kernel/coyote_sysfs_0/cyt_attr_eost).
@@ -48,7 +49,7 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument('build_dir', help='hardware build folder, named build_<device>_<app>_<lut_k>k')
 parser.add_argument('--uncompressed', action='store_true', help='load the uncompressed image (default: compressed)')
 parser.add_argument('--iters', type=int, default=5, help='number of reconfigurations (default: 5)')
-parser.add_argument('--bench', default=os.path.join(EXP_DIR, 'sw', 'build_sw', 'dfx_bench'), help='benchmark binary')
+parser.add_argument('--bench', default=os.path.join(EXP_DIR, 'sw', 'build_sw', 'test_reconfig_latency'), help='benchmark binary')
 parser.add_argument('--out', default=os.path.join(EXP_DIR, 'results'), help='output folder (default: results/)')
 args = parser.parse_args()
 
@@ -58,10 +59,12 @@ image = os.path.join(args.build_dir, 'bitstreams', 'config_0',
                      'vfpga_c0_0' + ('' if compressed else '_uncompressed') + ('.pdi' if device == 'v80' else '.bin'))
 
 PATTERN = r'app reconfiguration hardware time (\d+) us'
-n_old = len(re.findall(PATTERN, subprocess.run(['sudo', 'dmesg'], capture_output=True, text=True, check=True).stdout))
-subprocess.run([args.bench, '--bitstream', image, '--iters', str(args.iters)], check=True)
+# The kernel log is a ring buffer: once full, old lines drop out, so count only lines newer than the last one before the run
+t_start = float(re.findall(r'^\[\s*([\d.]+)\]', subprocess.run(['sudo', 'dmesg'], capture_output=True, text=True, check=True).stdout, re.M)[-1])
+subprocess.run([args.bench, '--bitstream', image, '--app', app, '--iters', str(args.iters)], check=True)
 # Only the lines printed during this run
-times_us = re.findall(PATTERN, subprocess.run(['sudo', 'dmesg'], capture_output=True, text=True, check=True).stdout)[n_old:]
+log = subprocess.run(['sudo', 'dmesg'], capture_output=True, text=True, check=True).stdout
+times_us = [t for ts, t in re.findall(r'^\[\s*([\d.]+)\].*' + PATTERN, log, re.M) if float(ts) > t_start]
 if len(times_us) != args.iters:
     raise SystemExit(f'expected {args.iters} reconfiguration times in dmesg, found {len(times_us)}')
 
