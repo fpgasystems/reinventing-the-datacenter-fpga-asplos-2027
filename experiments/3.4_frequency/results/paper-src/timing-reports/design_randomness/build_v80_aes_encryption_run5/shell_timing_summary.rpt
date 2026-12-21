@@ -1,0 +1,1387 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date              : Fri Jul  3 14:10:12 2026
+| Host              : hacc-build-01.inf.ethz.ch running 64-bit Ubuntu 22.04.5 LTS
+| Command           : report_timing_summary -file /pub/scratch/bramhorst/reinventing-fpga/extra/coyote-freq-random-seeds/experiments/freq/builds/build_v80_aes_encryption_run5/reports/shell_timing_summary.rpt
+| Design            : cyt_top
+| Device            : xcv80-lsva4737
+| Speed File        : -2MHP  PRODUCTION 2.04 2024-08-06
+| Design State      : Physopt postRoute
+| Temperature Grade : E
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (112)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (112)
+--------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 112 pins that are not constrained for maximum delay due to constant clock. (MEDIUM)
+
+
+5. checking no_input_delay (0)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+      0.004        0.000                      0              1645119        0.009        0.000                      0              1644744        0.631        0.000                       0                631309  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock                                                                                       Waveform(ns)         Period(ns)      Frequency(MHz)
+-----                                                                                       ------------         ----------      --------------
+GT_REFCLK0                                                                                  {0.000 5.000}        10.000          100.000         
+  ch0_rxoutclk                                                                              {0.000 1.000}        2.000           500.000         
+  ch0_rxoutclk_1                                                                            {0.000 1.000}        2.000           500.000         
+  ch0_rxoutclk_2                                                                            {0.000 1.000}        2.000           500.000         
+  ch0_rxoutclk_3                                                                            {0.000 1.000}        2.000           500.000         
+  ch0_txoutclk                                                                              {0.000 0.500}        1.000           1000.000        
+    inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/CPM5DPLL0INT_DIVOUT  {0.000 1.000}        2.000           500.000         
+      inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/CPM5RCLK0INT0      {0.000 1.000}        2.000           500.000         
+  ch0_txoutclk_1                                                                            {0.000 0.500}        1.000           1000.000        
+  ch0_txoutclk_2                                                                            {0.000 0.500}        1.000           1000.000        
+    inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/CPM5DPLL1INT_DIVOUT  {0.000 1.000}        2.000           500.000         
+      inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/CPM5RCLK1INT0      {0.000 1.000}        2.000           500.000         
+  ch0_txoutclk_3                                                                            {0.000 0.500}        1.000           1000.000        
+  ch1_rxoutclk                                                                              {0.000 1.000}        2.000           500.000         
+  ch1_rxoutclk_1                                                                            {0.000 1.000}        2.000           500.000         
+  ch1_rxoutclk_2                                                                            {0.000 1.000}        2.000           500.000         
+  ch1_rxoutclk_3                                                                            {0.000 1.000}        2.000           500.000         
+  ch1_txoutclk                                                                              {0.000 0.500}        1.000           1000.000        
+  ch1_txoutclk_1                                                                            {0.000 0.500}        1.000           1000.000        
+  ch1_txoutclk_2                                                                            {0.000 0.500}        1.000           1000.000        
+  ch1_txoutclk_3                                                                            {0.000 0.500}        1.000           1000.000        
+  ch2_rxoutclk                                                                              {0.000 1.000}        2.000           500.000         
+  ch2_rxoutclk_1                                                                            {0.000 1.000}        2.000           500.000         
+  ch2_rxoutclk_2                                                                            {0.000 1.000}        2.000           500.000         
+  ch2_rxoutclk_3                                                                            {0.000 1.000}        2.000           500.000         
+  ch2_txoutclk                                                                              {0.000 0.500}        1.000           1000.000        
+  ch2_txoutclk_1                                                                            {0.000 0.500}        1.000           1000.000        
+  ch2_txoutclk_2                                                                            {0.000 0.500}        1.000           1000.000        
+  ch2_txoutclk_3                                                                            {0.000 0.500}        1.000           1000.000        
+  ch3_rxoutclk                                                                              {0.000 1.000}        2.000           500.000         
+  ch3_rxoutclk_1                                                                            {0.000 1.000}        2.000           500.000         
+  ch3_rxoutclk_2                                                                            {0.000 1.000}        2.000           500.000         
+  ch3_rxoutclk_3                                                                            {0.000 1.000}        2.000           500.000         
+  ch3_txoutclk                                                                              {0.000 0.500}        1.000           1000.000        
+  ch3_txoutclk_1                                                                            {0.000 0.500}        1.000           1000.000        
+  ch3_txoutclk_2                                                                            {0.000 0.500}        1.000           1000.000        
+  ch3_txoutclk_3                                                                            {0.000 0.500}        1.000           1000.000        
+clk_pl_0                                                                                    {0.000 15.000}       30.000          33.333          
+  clkout1_primitive                                                                         {0.000 1.786}        3.571           280.003         
+    clkfbout_primitive                                                                      {0.000 1.786}        3.571           280.003         
+    clkout1_primitive_1                                                                     {0.000 1.786}        3.571           280.003         
+gt0_refclk_p                                                                                {0.000 1.551}        3.103           322.269         
+pcie_ref_clk                                                                                {0.000 5.000}        10.000          100.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock                        WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----                        -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+GT_REFCLK0                                                                                                                                                                 4.513        0.000                       0                    16  
+clk_pl_0                                                                                                                                                                  14.609        0.000                       0                     2  
+  clkout1_primitive            0.052        0.000                      0               577368        0.011        0.000                      0               577368        0.631        0.000                       0                207941  
+    clkfbout_primitive                                                                                                                                                     1.395        0.000                       0                     3  
+    clkout1_primitive_1        0.004        0.000                      0              1004057        0.009        0.000                      0              1004057        1.180        0.000                       0                423347  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock           To Clock                 WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------           --------                 -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+clkout1_primitive_1  clkout1_primitive          0.127        0.000                      0                10319        0.089        0.000                      0                 8620  
+clkout1_primitive    clkout1_primitive_1        0.033        0.000                      0                11273        0.084        0.000                      0                 9785  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group           From Clock           To Clock                 WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------           ----------           --------                 -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+**async_default**    clkout1_primitive    clkout1_primitive          0.220        0.000                      0                 1846        0.435        0.000                      0                 1846  
+**async_default**    clkout1_primitive_1  clkout1_primitive_1        0.060        0.000                      0                55485        0.843        0.000                      0                55485  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  GT_REFCLK0
+  To Clock:  GT_REFCLK0
+
+Setup :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack        4.513ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         GT_REFCLK0
+Waveform(ns):       { 0.000 5.000 }
+Period(ns):         10.000
+Sources:            { inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/IBUFDS_GTE5_PCIeA0_inst/I }
+
+Check Type        Corner  Lib Pin                          Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location        Pin
+Min Period        n/a     GTYP_QUAD/HSCLK0_LCPLLGTREFCLK0  n/a            1.219         10.000      8.781      GTYP_QUAD_X0Y2  inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/gt_quad_inst0/inst/quad_inst/HSCLK0_LCPLLGTREFCLK0
+Low Pulse Width   Slow    GTYP_QUAD/HSCLK0_LCPLLGTREFCLK0  n/a            0.487         5.000       4.513      GTYP_QUAD_X0Y2  inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/gt_quad_inst0/inst/quad_inst/HSCLK0_LCPLLGTREFCLK0
+High Pulse Width  Slow    GTYP_QUAD/HSCLK0_LCPLLGTREFCLK0  n/a            0.487         5.000       4.513      GTYP_QUAD_X0Y2  inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/gt_quad_inst0/inst/quad_inst/HSCLK0_LCPLLGTREFCLK0
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk_pl_0
+  To Clock:  clk_pl_0
+
+Setup :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack       14.609ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk_pl_0
+Waveform(ns):       { 0.000 15.000 }
+Period(ns):         30.000
+Sources:            { inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0] }
+
+Check Type        Corner  Lib Pin        Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     BUFG_PS/I      n/a            0.936         30.000      29.064     BUFG_PS_X1Y6  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/I
+Max Period        n/a     MMCME5/CLKIN1  n/a            100.000       30.000      70.000     MMCM_X11Y0    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKIN1
+Low Pulse Width   Slow    MMCME5/CLKIN1  n/a            0.391         15.000      14.609     MMCM_X11Y0    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKIN1
+High Pulse Width  Slow    MMCME5/CLKIN1  n/a            0.391         15.000      14.609     MMCM_X11Y0    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKIN1
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkout1_primitive
+  To Clock:  clkout1_primitive
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.052ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.011ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        0.631ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.052ns  (required time - arrival time)
+  Source:                 inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/state_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/storage_data1_reg[101]/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive rise@3.571ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        3.312ns  (logic 0.214ns (6.462%)  route 3.098ns (93.538%))
+  Logic Levels:           1  (LUT4=1)
+  Clock Path Skew:        -0.133ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    5.350ns = ( 8.921 - 3.571 ) 
+    Source Clock Delay      (SCD):    6.167ns
+    Clock Pessimism Removal (CPR):    0.684ns
+  Clock Uncertainty:      0.081ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.161ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.000ns
+  Clock Net Delay (Source):      3.280ns (routing 0.641ns, distribution 2.639ns)
+  Clock Net Delay (Destination): 2.923ns (routing 0.552ns, distribution 2.372ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.280     6.167    inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/aclk
+    SLICE_X95Y79         FDRE                                         r  inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/state_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X95Y79         FDRE (Prop_AFF_SLICEM_C_Q)
+                                                      0.090     6.257 r  inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/state_reg[0]/Q
+                         net (fo=588, routed)         3.053     9.309    inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/Q[0]
+    SLICE_X103Y53        LUT4 (Prop_D5LUT_SLICEM_I2_O)
+                                                      0.124     9.433 r  inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/storage_data1[101]_i_1/O
+                         net (fo=1, routed)           0.045     9.478    inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/p_0_in[101]
+    SLICE_X103Y53        FDRE                                         r  inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/storage_data1_reg[101]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      2.923     8.921    inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/aclk
+    SLICE_X103Y53        FDRE                                         r  inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/storage_data1_reg[101]/C
+                         clock pessimism              0.684     9.605    
+                         clock uncertainty           -0.081     9.524    
+    SLICE_X103Y53        FDRE (Setup_DFF_SLICEM_C_D)
+                                                      0.006     9.530    inst_shell/inst_shell_data_cc/genblk1[0].inst_s0_axis_dyn_out/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/storage_data1_reg[101]
+  -------------------------------------------------------------------
+                         required time                          9.530    
+                         arrival time                          -9.478    
+  -------------------------------------------------------------------
+                         slack                                  0.052    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.011ns  (arrival time - required time)
+  Source:                 inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_exit_pipeline/m08_exit/inst/r_reg/m_vector_i_reg[1066]/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/gen_r_ch.accum_reg[bytes][0][userdata][7]/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive rise@0.000ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        0.525ns  (logic 0.071ns (13.514%)  route 0.454ns (86.486%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.477ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    6.588ns
+    Source Clock Delay      (SCD):    5.461ns
+    Clock Pessimism Removal (CPR):    0.650ns
+  Clock Net Delay (Source):      3.035ns (routing 0.552ns, distribution 2.483ns)
+  Clock Net Delay (Destination): 3.701ns (routing 0.641ns, distribution 3.060ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     0.057 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     2.053    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     2.048 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     2.364    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     2.427 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.035     5.461    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_exit_pipeline/m08_exit/inst/r_reg/aclk
+    SLICE_X142Y301       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_exit_pipeline/m08_exit/inst/r_reg/m_vector_i_reg[1066]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X142Y301       FDRE (Prop_BFF2_SLICEL_C_Q)
+                                                      0.071     5.532 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_exit_pipeline/m08_exit/inst/r_reg/m_vector_i_reg[1066]/Q
+                         net (fo=2, routed)           0.454     5.986    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/s_sc_payld[14]
+    SLICE_X112Y304       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/gen_r_ch.accum_reg[bytes][0][userdata][7]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.701     6.588    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/s_sc_aclk
+    SLICE_X112Y304       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/gen_r_ch.accum_reg[bytes][0][userdata][7]/C
+                         clock pessimism             -0.650     5.938    
+    SLICE_X112Y304       FDRE (Hold_CFF_SLICEL_C_D)
+                                                      0.038     5.976    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m08_nodes/m08_r_node/inst/inst_mi_handler/gen_normal_area.gen_upsizer.inst_upsizer/gen_r_ch.accum_reg[bytes][0][userdata][7]
+  -------------------------------------------------------------------
+                         required time                         -5.976    
+                         arrival time                           5.986    
+  -------------------------------------------------------------------
+                         slack                                  0.011    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clkout1_primitive
+Waveform(ns):       { 0.000 1.786 }
+Period(ns):         3.571
+Sources:            { inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0 }
+
+Check Type        Corner  Lib Pin                 Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location    Pin
+Min Period        n/a     CPM5/PLCPM5DMA0USERCLK  n/a            2.309         3.571       1.262      CPM5_X0Y0   inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/PLCPM5DMA0USERCLK
+Max Period        n/a     MMCME5/CLKIN1           n/a            100.000       3.571       96.429     MMCM_X12Y0  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKIN1
+Low Pulse Width   Slow    CPM5/PLCPM5DMA0USERCLK  n/a            1.155         1.786       0.631      CPM5_X0Y0   inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/PLCPM5DMA0USERCLK
+High Pulse Width  Slow    CPM5/PLCPM5DMA0USERCLK  n/a            1.155         1.786       0.631      CPM5_X0Y0   inst_static/inst_int_static/versal_cips_0/inst/cpm_0/inst/CPM_INST/PLCPM5DMA0USERCLK
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkfbout_primitive
+  To Clock:  clkfbout_primitive
+
+Setup :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack        1.395ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clkfbout_primitive
+Waveform(ns):       { 0.000 1.786 }
+Period(ns):         3.571
+Sources:            { inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKFBOUT }
+
+Check Type        Corner  Lib Pin         Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location       Pin
+Min Period        n/a     BUFGCE/I        n/a            0.934         3.571       2.637      BUFGCE_X12Y23  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkfbin_inst/I
+Max Period        n/a     MMCME5/CLKFBIN  n/a            100.000       3.571       96.429     MMCM_X12Y0     inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKFBIN
+Low Pulse Width   Slow    MMCME5/CLKFBIN  n/a            0.391         1.786       1.395      MMCM_X12Y0     inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKFBIN
+High Pulse Width  Slow    MMCME5/CLKFBIN  n/a            0.391         1.786       1.395      MMCM_X12Y0     inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKFBIN
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkout1_primitive_1
+  To Clock:  clkout1_primitive_1
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.004ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.009ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        1.180ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.004ns  (required time - arrival time)
+  Source:                 inst_shell/inst_dynamic/inst_mmu_top/genblk1[6].inst_mmu_region/inst_rd_q_fsm_hdma/inst_req/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_fwft.gdvld_fwft.data_valid_fwft_reg/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data_reg[7][9]_bret__16/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive_1 rise@3.571ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        3.389ns  (logic 0.848ns (25.019%)  route 2.541ns (74.981%))
+  Logic Levels:           9  (LUT3=2 LUT4=2 LUT5=1 LUT6=4)
+  Clock Path Skew:        -0.102ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.592ns = ( 8.163 - 3.571 ) 
+    Source Clock Delay      (SCD):    6.060ns
+    Clock Pessimism Removal (CPR):    1.366ns
+  Clock Uncertainty:      0.082ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.163ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.000ns
+  Clock Net Delay (Source):      2.953ns (routing 0.725ns, distribution 2.228ns)
+  Clock Net Delay (Destination): 2.597ns (routing 0.620ns, distribution 1.977ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.567     4.453    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.837     2.617 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.412     3.029    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     3.107 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      2.953     6.060    inst_shell/inst_dynamic/inst_mmu_top/genblk1[6].inst_mmu_region/inst_rd_q_fsm_hdma/inst_req/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/wr_clk
+    SLICE_X213Y234       FDRE                                         r  inst_shell/inst_dynamic/inst_mmu_top/genblk1[6].inst_mmu_region/inst_rd_q_fsm_hdma/inst_req/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_fwft.gdvld_fwft.data_valid_fwft_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X213Y234       FDRE (Prop_CFF2_SLICEM_C_Q)
+                                                      0.091     6.151 f  inst_shell/inst_dynamic/inst_mmu_top/genblk1[6].inst_mmu_region/inst_rd_q_fsm_hdma/inst_req/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_fwft.gdvld_fwft.data_valid_fwft_reg/Q
+                         net (fo=7, routed)           0.306     6.456    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/wr_pntr[2]_i_7_3
+    SLICE_X212Y236       LUT5 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.126     6.582 f  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/wr_pntr[2]_i_19/O
+                         net (fo=6, routed)           0.341     6.923    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/wr_pntr[2]_i_19_n_0
+    SLICE_X212Y235       LUT3 (Prop_E6LUT_SLICEL_I1_O)
+                                                      0.057     6.980 r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_33/O
+                         net (fo=1, routed)           0.266     7.246    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_33_n_0
+    SLICE_X214Y234       LUT6 (Prop_D6LUT_SLICEL_I1_O)
+                                                      0.074     7.320 r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_29/O
+                         net (fo=2, routed)           0.237     7.557    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_29_n_0
+    SLICE_X215Y235       LUT6 (Prop_H6LUT_SLICEM_I1_O)
+                                                      0.030     7.587 r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_14/O
+                         net (fo=1, routed)           0.172     7.759    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_14_n_0
+    SLICE_X212Y235       LUT6 (Prop_B6LUT_SLICEL_I2_O)
+                                                      0.131     7.890 f  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_4/O
+                         net (fo=138, routed)         0.221     8.111    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_req_i_4_n_0
+    SLICE_X210Y235       LUT3 (Prop_C6LUT_SLICEL_I2_O)
+                                                      0.072     8.183 r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/data[7][25]_i_3__20/O
+                         net (fo=97, routed)          0.419     8.602    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/data[7][25]_i_3__20_n_0
+    SLICE_X208Y238       LUT6 (Prop_B6LUT_SLICEL_I4_O)
+                                                      0.073     8.675 f  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_reg_slice_i_47__6/O
+                         net (fo=3, routed)           0.330     9.005    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/s_axis_tdata[3]
+    SLICE_X209Y234       LUT4 (Prop_B6LUT_SLICEM_I3_O)
+                                                      0.075     9.080 f  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data[7][14]_bret__17_i_1/O
+                         net (fo=4, routed)           0.176     9.256    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data[7][14]_bret__17_i_1_n_0
+    SLICE_X209Y234       LUT4 (Prop_E6LUT_SLICEM_I1_O)
+                                                      0.119     9.375 r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data[7][9]_bret__16_i_1/O
+                         net (fo=1, routed)           0.074     9.449    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data[7][9]_bret__16_i_1_n_0
+    SLICE_X209Y234       FDRE                                         r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data_reg[7][9]_bret__16/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.323     7.321    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -2.172     5.149 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.354     5.503    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.566 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      2.597     8.163    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/aclk
+    SLICE_X209Y234       FDRE                                         r  inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data_reg[7][9]_bret__16/C
+                         clock pessimism              1.366     9.529    
+                         clock uncertainty           -0.082     9.448    
+    SLICE_X209Y234       FDRE (Setup_EFF2_SLICEM_C_D)
+                                                      0.006     9.454    inst_shell/inst_dynamic/inst_mmu_top/inst_hdma_arb_rd/inst_seq_que_user/inst_fifo/data_reg[7][9]_bret__16
+  -------------------------------------------------------------------
+                         required time                          9.454    
+                         arrival time                          -9.449    
+  -------------------------------------------------------------------
+                         slack                                  0.004    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.009ns  (arrival time - required time)
+  Source:                 inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/areset_r_reg/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_reg/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive_1
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive_1 rise@0.000ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        0.203ns  (logic 0.085ns (41.890%)  route 0.118ns (58.110%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.158ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    4.204ns
+    Source Clock Delay      (SCD):    2.794ns
+    Clock Pessimism Removal (CPR):    1.251ns
+  Clock Net Delay (Source):      1.525ns (routing 0.413ns, distribution 1.113ns)
+  Clock Net Delay (Destination): 1.850ns (routing 0.509ns, distribution 1.340ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.043     0.043 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.400     1.443    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.034     1.409 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.209     1.618    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.663 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      0.892     2.555    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.565     0.990 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.234     1.224    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.269 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.525     2.794    inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/aclk
+    SLICE_X250Y90        FDRE                                         r  inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/areset_r_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X250Y90        FDRE (Prop_AFF2_SLICEL_C_Q)
+                                                      0.050     2.844 f  inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/areset_r_reg/Q
+                         net (fo=3, routed)           0.103     2.947    inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/areset_r
+    SLICE_X252Y90        LUT6 (Prop_G6LUT_SLICEL_I5_O)
+                                                      0.035     2.982 r  inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_i_1/O
+                         net (fo=1, routed)           0.015     2.997    inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_i_1_n_0
+    SLICE_X252Y90        FDRE                                         r  inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.082     0.082 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.674     1.756    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.029     1.785 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.267     2.052    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.113 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.117     3.230    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.237     1.993 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.300     2.293    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.354 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.850     4.204    inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/aclk
+    SLICE_X252Y90        FDRE                                         r  inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_reg/C
+                         clock pessimism             -1.251     2.952    
+    SLICE_X252Y90        FDRE (Hold_GFF2_SLICEL_C_D)
+                                                      0.035     2.987    inst_shell/inst_dynamic/genblk3[0].inst_host_axis_reg_arr_s1_in/genblk1[1].inst_reg/inst_reg_slice/inst/axisc_register_slice_0/s_ready_i_reg
+  -------------------------------------------------------------------
+                         required time                         -2.987    
+                         arrival time                           2.997    
+  -------------------------------------------------------------------
+                         slack                                  0.009    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clkout1_primitive_1
+Waveform(ns):       { 0.000 1.786 }
+Period(ns):         3.571
+Sources:            { inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0 }
+
+Check Type        Corner  Lib Pin                  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location       Pin
+Min Period        n/a     RAMB36E5_INT/CLKARDCLKL  n/a            1.379         3.571       2.192      RAMB36_X4Y61   inst_shell/inst_dynamic/inst_mmu_top/genblk1[0].inst_mmu_region/inst_fsm_rd/inst_cch_buff/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_bram_0/CLKARDCLKL
+Low Pulse Width   Slow    SRL16E/CLK               n/a            0.606         1.786       1.180      SLICE_X57Y208  inst_shell/inst_dynamic/inst_dyn_crossbar/inst_dyn_crossbar_0/smartconnect_0/inst/clk_map/psr_aclk/U0/EXT_LPF/POR_SRL_I/CLK
+High Pulse Width  Slow    SRL16E/CLK               n/a            0.606         1.786       1.180      SLICE_X57Y208  inst_shell/inst_dynamic/inst_dyn_crossbar/inst_dyn_crossbar_0/smartconnect_0/inst/clk_map/psr_aclk/U0/EXT_LPF/POR_SRL_I/CLK
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkout1_primitive_1
+  To Clock:  clkout1_primitive
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.127ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.089ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.127ns  (required time - arrival time)
+  Source:                 inst_shell/inst_dynamic/genblk5[2].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/w.w_pipe/s_ready_i_reg/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i_reg[1108]/CE
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive rise@3.571ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        2.557ns  (logic 0.181ns (7.078%)  route 2.376ns (92.922%))
+  Logic Levels:           1  (LUT4=1)
+  Clock Path Skew:        -0.549ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    5.063ns = ( 8.635 - 3.571 ) 
+    Source Clock Delay      (SCD):    6.177ns
+    Clock Pessimism Removal (CPR):    0.565ns
+  Clock Uncertainty:      0.248ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.229ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.133ns
+  Clock Net Delay (Source):      3.071ns (routing 0.725ns, distribution 2.346ns)
+  Clock Net Delay (Destination): 2.637ns (routing 0.552ns, distribution 2.085ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.567     4.453    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.837     2.617 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.412     3.029    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     3.107 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      3.071     6.177    inst_shell/inst_dynamic/genblk5[2].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/w.w_pipe/aclk
+    SLICE_X218Y314       FDRE                                         r  inst_shell/inst_dynamic/genblk5[2].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/w.w_pipe/s_ready_i_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X218Y314       FDRE (Prop_DFF2_SLICEL_C_Q)
+                                                      0.093     6.270 r  inst_shell/inst_dynamic/genblk5[2].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/w.w_pipe/s_ready_i_reg/Q
+                         net (fo=585, routed)         1.024     7.294    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_axi_wready
+    SLICE_X215Y322       LUT4 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.088     7.382 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i[1280]_i_1/O
+                         net (fo=289, routed)         1.352     8.735    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i[0]
+    SLICE_X229Y329       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i_reg[1108]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      2.637     8.635    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/aclk
+    SLICE_X229Y329       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i_reg[1108]/C
+                         clock pessimism              0.565     9.199    
+                         clock uncertainty           -0.248     8.952    
+    SLICE_X229Y329       FDRE (Setup_GFF2_SLICEM_C_CE)
+                                                     -0.090     8.862    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m06_exit_pipeline/m06_exit/inst/w_reg/m_vector_i_reg[1108]
+  -------------------------------------------------------------------
+                         required time                          8.862    
+                         arrival time                          -8.735    
+  -------------------------------------------------------------------
+                         slack                                  0.127    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.089ns  (arrival time - required time)
+  Source:                 inst_shell/inst_dynamic/genblk4[5].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/skid_buffer_reg[1060]/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive rise@0.000ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        1.028ns  (logic 0.049ns (4.767%)  route 0.979ns (95.233%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.656ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    4.210ns
+    Source Clock Delay      (SCD):    3.014ns
+    Clock Pessimism Removal (CPR):    0.540ns
+  Clock Uncertainty:      0.248ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.229ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.133ns
+  Clock Net Delay (Source):      1.745ns (routing 0.413ns, distribution 1.332ns)
+  Clock Net Delay (Destination): 2.097ns (routing 0.444ns, distribution 1.653ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.043     0.043 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.400     1.443    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.034     1.409 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.209     1.618    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.663 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      0.892     2.555    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.565     0.990 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.234     1.224    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.269 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.745     3.014    inst_shell/inst_dynamic/genblk4[5].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/aclk
+    SLICE_X281Y289       FDRE                                         r  inst_shell/inst_dynamic/genblk4[5].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X281Y289       FDRE (Prop_AFF_SLICEM_C_Q)
+                                                      0.049     3.063 r  inst_shell/inst_dynamic/genblk4[5].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[1]/Q
+                         net (fo=2, routed)           0.979     4.042    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/skid_buffer_reg[1122]_0[3]
+    SLICE_X222Y290       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/skid_buffer_reg[1060]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.082     0.082 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.674     1.756    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.029     1.785 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.267     2.052    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.113 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      2.097     4.210    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/aclk
+    SLICE_X222Y290       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/skid_buffer_reg[1060]/C
+                         clock pessimism             -0.540     3.670    
+                         clock uncertainty            0.248     3.918    
+    SLICE_X222Y290       FDRE (Hold_DFF2_SLICEL_C_D)
+                                                      0.035     3.953    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m11_exit_pipeline/m11_exit/inst/r_reg/skid_buffer_reg[1060]
+  -------------------------------------------------------------------
+                         required time                         -3.953    
+                         arrival time                           4.042    
+  -------------------------------------------------------------------
+                         slack                                  0.089    
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkout1_primitive
+  To Clock:  clkout1_primitive_1
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.033ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.084ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.033ns  (required time - arrival time)
+  Source:                 inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m14_exit_pipeline/m14_exit/inst/r_reg/state_reg[s_ready_i]/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[20]/CE
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive_1 rise@3.571ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        2.108ns  (logic 0.163ns (7.731%)  route 1.945ns (92.269%))
+  Logic Levels:           1  (LUT2=1)
+  Clock Path Skew:        -1.093ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.520ns = ( 8.091 - 3.571 ) 
+    Source Clock Delay      (SCD):    6.177ns
+    Clock Pessimism Removal (CPR):    0.564ns
+  Clock Uncertainty:      0.248ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.229ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.133ns
+  Clock Net Delay (Source):      3.290ns (routing 0.641ns, distribution 2.649ns)
+  Clock Net Delay (Destination): 2.525ns (routing 0.620ns, distribution 1.905ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.290     6.177    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m14_exit_pipeline/m14_exit/inst/r_reg/aclk
+    SLICE_X194Y309       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m14_exit_pipeline/m14_exit/inst/r_reg/state_reg[s_ready_i]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X194Y309       FDRE (Prop_EFF_SLICEL_C_Q)
+                                                      0.092     6.269 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m14_exit_pipeline/m14_exit/inst/r_reg/state_reg[s_ready_i]/Q
+                         net (fo=10, routed)          1.033     7.302    inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/s_axi_rready
+    SLICE_X226Y308       LUT2 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.071     7.373 r  inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i[264]_i_1/O
+                         net (fo=257, routed)         0.912     8.285    inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/p_1_in
+    SLICE_X245Y289       FDRE                                         r  inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[20]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.323     7.321    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -2.172     5.149 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.354     5.503    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.566 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      2.525     8.091    inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/aclk
+    SLICE_X245Y289       FDRE                                         r  inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[20]/C
+                         clock pessimism              0.564     8.655    
+                         clock uncertainty           -0.248     8.407    
+    SLICE_X245Y289       FDRE (Setup_DFF2_SLICEM_C_CE)
+                                                     -0.089     8.318    inst_shell/inst_dynamic/genblk5[6].nolabel_line187/genblk1[0].inst_reg/inst_reg_slice/inst/r.r_pipe/m_payload_i_reg[20]
+  -------------------------------------------------------------------
+                         required time                          8.318    
+                         arrival time                          -8.285    
+  -------------------------------------------------------------------
+                         slack                                  0.033    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.084ns  (arrival time - required time)
+  Source:                 inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m09_exit_pipeline/m09_exit/inst/ar_reg/m_vector_i_reg[1077]/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/skid_buffer_reg[16]/D
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             clkout1_primitive_1
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive_1 rise@0.000ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        0.720ns  (logic 0.049ns (6.806%)  route 0.671ns (93.194%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.353ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    4.260ns
+    Source Clock Delay      (SCD):    3.366ns
+    Clock Pessimism Removal (CPR):    0.542ns
+  Clock Uncertainty:      0.248ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.229ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.133ns
+  Clock Net Delay (Source):      1.703ns (routing 0.364ns, distribution 1.339ns)
+  Clock Net Delay (Destination): 1.906ns (routing 0.509ns, distribution 1.397ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.043     0.043 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.400     1.443    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.034     1.409 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.209     1.618    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.663 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      1.703     3.366    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m09_exit_pipeline/m09_exit/inst/ar_reg/aclk
+    SLICE_X259Y311       FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m09_exit_pipeline/m09_exit/inst/ar_reg/m_vector_i_reg[1077]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X259Y311       FDRE (Prop_HFF2_SLICEM_C_Q)
+                                                      0.049     3.415 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/axi_interconnect_0/inst/m09_exit_pipeline/m09_exit/inst/ar_reg/m_vector_i_reg[1077]/Q
+                         net (fo=2, routed)           0.671     4.086    inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/s_axi_araddr[16]
+    SLICE_X302Y316       FDRE                                         r  inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/skid_buffer_reg[16]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.082     0.082 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.674     1.756    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.029     1.785 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.267     2.052    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.113 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.117     3.230    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.237     1.993 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.300     2.293    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.354 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.906     4.260    inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/aclk
+    SLICE_X302Y316       FDRE                                         r  inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/skid_buffer_reg[16]/C
+                         clock pessimism             -0.542     3.718    
+                         clock uncertainty            0.248     3.966    
+    SLICE_X302Y316       FDRE (Hold_CFF2_SLICEL_C_D)
+                                                      0.035     4.001    inst_shell/inst_dynamic/genblk4[4].nolabel_line181/genblk1[0].inst_reg/inst_reg_slice/inst/ar.ar_pipe/skid_buffer_reg[16]
+  -------------------------------------------------------------------
+                         required time                         -4.001    
+                         arrival time                           4.086    
+  -------------------------------------------------------------------
+                         slack                                  0.084    
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+Path Group:  **async_default**
+From Clock:  clkout1_primitive
+  To Clock:  clkout1_primitive
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.220ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.435ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.220ns  (required time - arrival time)
+  Source:                 cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                            (rising edge-triggered cell FDCE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>
+                            (recovery check against rising-edge clock clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             **async_default**
+  Path Type:              Recovery (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive rise@3.571ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        2.620ns  (logic 0.090ns (3.435%)  route 2.530ns (96.565%))
+  Logic Levels:           0  
+  Clock Path Skew:        -0.542ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    5.468ns = ( 9.039 - 3.571 ) 
+    Source Clock Delay      (SCD):    6.582ns
+    Clock Pessimism Removal (CPR):    0.572ns
+  Clock Uncertainty:      0.081ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.161ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.000ns
+  Clock Net Delay (Source):      3.696ns (routing 0.641ns, distribution 3.055ns)
+  Clock Net Delay (Destination): 3.041ns (routing 0.552ns, distribution 2.490ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.696     6.582    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+    SLICE_X83Y128        FDCE                                         r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+  -------------------------------------------------------------------    -------------------
+    SLICE_X83Y128        FDCE (Prop_AFF_SLICEM_C_Q)
+                                                      0.090     6.672 r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                         net (fo=5415, routed)        2.530     9.203    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>
+    SLICE_X69Y59         FDCE                                         f  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>  (IS_INVERTED)
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      3.041     9.039    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>
+    SLICE_X69Y59         FDCE                                         r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>
+                         clock pessimism              0.572     9.611    
+                         clock uncertainty           -0.081     9.531    
+    SLICE_X69Y59         FDCE (Recov_BFF2_SLICEM_C_CLR)
+                                                     -0.108     9.423    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>/<hidden>
+  -------------------------------------------------------------------
+                         required time                          9.423    
+                         arrival time                          -9.203    
+  -------------------------------------------------------------------
+                         slack                                  0.220    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.435ns  (arrival time - required time)
+  Source:                 cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                            (removal check against rising-edge clock clkout1_primitive  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive rise@0.000ns - clkout1_primitive rise@0.000ns)
+  Data Path Delay:        0.838ns  (logic 0.050ns (5.966%)  route 0.788ns (94.035%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.397ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    4.702ns
+    Source Clock Delay      (SCD):    3.770ns
+    Clock Pessimism Removal (CPR):    0.535ns
+  Clock Net Delay (Source):      2.108ns (routing 0.364ns, distribution 1.744ns)
+  Clock Net Delay (Destination): 2.589ns (routing 0.444ns, distribution 2.145ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.043     0.043 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.400     1.443    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.034     1.409 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.209     1.618    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.663 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      2.108     3.770    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+    SLICE_X54Y89         FDRE                                         r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+  -------------------------------------------------------------------    -------------------
+    SLICE_X54Y89         FDRE (Prop_CFF2_SLICEL_C_Q)
+                                                      0.050     3.820 r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                         net (fo=76, routed)          0.788     4.608    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+    SLICE_X83Y128        FDCE                                         f  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>  (IS_INVERTED)
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.082     0.082 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.674     1.756    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.029     1.785 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.267     2.052    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.113 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=207942, routed)      2.589     4.702    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+    SLICE_X83Y128        FDCE                                         r  cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+                         clock pessimism             -0.535     4.168    
+    SLICE_X83Y128        FDCE (Remov_AFF_SLICEM_C_CLR)
+                                                      0.006     4.174    cyt_top/static_top/design_static/design_static_versal_cips_0_0/bd_2a4b/bd_2a4b_cpm_0_0/bd_2a4b_cpm_0_0_core_top/cpm5_v1_0_20_qdma_wrapper/<hidden>
+  -------------------------------------------------------------------
+                         required time                         -4.174    
+                         arrival time                           4.608    
+  -------------------------------------------------------------------
+                         slack                                  0.435    
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+Path Group:  **async_default**
+From Clock:  clkout1_primitive_1
+  To Clock:  clkout1_primitive_1
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.060ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.843ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.060ns  (required time - arrival time)
+  Source:                 inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/data_reg_reg[69]/CLR
+                            (recovery check against rising-edge clock clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             **async_default**
+  Path Type:              Recovery (Max at Slow Process Corner)
+  Requirement:            3.571ns  (clkout1_primitive_1 rise@3.571ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        2.486ns  (logic 0.249ns (10.016%)  route 2.237ns (89.984%))
+  Logic Levels:           1  (BUFG_FABRIC=1)
+  Clock Path Skew:        -0.836ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    3.903ns = ( 7.474 - 3.571 ) 
+    Source Clock Delay      (SCD):    5.973ns
+    Clock Pessimism Removal (CPR):    1.234ns
+  Clock Uncertainty:      0.082ns  (CJ)/2 + PE + PJ
+    Clock Jitter             (CJ):    0.163ns
+    Phase Error              (PE):    0.000ns
+    Phase Jitter             (PJ):    0.000ns
+  Clock Net Delay (Source):      2.867ns (routing 0.725ns, distribution 2.141ns)
+  Clock Net Delay (Destination): 1.908ns (routing 0.620ns, distribution 1.288ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.105     0.105 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           2.286     2.391    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.051     2.442 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.367     2.809    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     2.887 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.567     4.453    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.837     2.617 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.412     3.029    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.078     3.107 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      2.867     5.973    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/slowest_sync_clk
+    IRI_QUAD_X162Y592    FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/C
+  -------------------------------------------------------------------    -------------------
+    IRI_QUAD_X162Y592    FDRE (Prop_IMUX21_IMR_IRI_QUAD_EVEN_C_Q)
+                                                      0.233     6.206 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/Q
+                         net (fo=1, routed)           0.235     6.441    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/Q_replN
+    BUFG_FABRIC_X3Y35    BUFG_FABRIC (Prop_BUFG_FABRIC_I_O)
+                                                      0.016     6.457 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/peripheral_aresetn[0]_BUFG_inst/O
+                         net (fo=120478, routed)      2.002     8.459    inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/data_reg_reg[39]_bret__0_1
+    SLICE_X334Y88        FDCE                                         f  inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/data_reg_reg[69]/CLR  (IS_INVERTED)
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      3.571     3.571 r  
+    PS9_X0Y0             PS9                          0.000     3.571 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     3.571    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.057     3.628 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.996     5.624    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.005     5.619 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.316     5.935    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.998 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.323     7.321    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -2.172     5.149 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.354     5.503    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.063     5.566 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.908     7.474    inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/clk
+    SLICE_X334Y88        FDCE                                         r  inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/data_reg_reg[69]/C
+                         clock pessimism              1.234     8.708    
+                         clock uncertainty           -0.082     8.627    
+    SLICE_X334Y88        FDCE (Recov_FFF2_SLICEL_C_CLR)
+                                                     -0.107     8.520    inst_shell/inst_dynamic/inst_user_wrapper_0/inst_user_c0_0/inst_aes_top/GEN_AES_PAR[2].GEN_AES_PIPE/GEN_AES[6].GEN_SX.SX/GEN_AES_REG/data_reg_reg[69]
+  -------------------------------------------------------------------
+                         required time                          8.520    
+                         arrival time                          -8.459    
+  -------------------------------------------------------------------
+                         slack                                  0.060    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.843ns  (arrival time - required time)
+  Source:                 inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/C
+                            (rising edge-triggered cell FDRE clocked by clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Destination:            inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/data_reg_reg[15]_bret__2/CLR
+                            (removal check against rising-edge clock clkout1_primitive_1  {rise@0.000ns fall@1.786ns period=3.571ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clkout1_primitive_1 rise@0.000ns - clkout1_primitive_1 rise@0.000ns)
+  Data Path Delay:        1.751ns  (logic 0.104ns (5.940%)  route 1.647ns (94.060%))
+  Logic Levels:           1  (BUFG_FABRIC=1)
+  Clock Path Skew:        0.901ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    5.048ns
+    Source Clock Delay      (SCD):    3.012ns
+    Clock Pessimism Removal (CPR):    1.135ns
+  Clock Net Delay (Source):      1.743ns (routing 0.413ns, distribution 1.330ns)
+  Clock Net Delay (Destination): 2.694ns (routing 0.509ns, distribution 2.185ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.043     0.043 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.400     1.443    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -0.034     1.409 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.209     1.618    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.663 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      0.892     2.555    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.565     0.990 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.234     1.224    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.045     1.269 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      1.743     3.012    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/slowest_sync_clk
+    IRI_QUAD_X162Y592    FDRE                                         r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/C
+  -------------------------------------------------------------------    -------------------
+    IRI_QUAD_X162Y592    FDRE (Prop_IMUX21_IMR_IRI_QUAD_EVEN_C_Q)
+                                                      0.093     3.105 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_lopt_replica/Q
+                         net (fo=1, routed)           0.108     3.213    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/Q_replN
+    BUFG_FABRIC_X3Y35    BUFG_FABRIC (Prop_BUFG_FABRIC_I_O)
+                                                      0.011     3.224 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/proc_sys_reset_a/U0/peripheral_aresetn[0]_BUFG_inst/O
+                         net (fo=120478, routed)      1.539     4.763    inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/data_reg_reg[39]_bret__0_1
+    SLICE_X80Y196        FDCE                                         f  inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/data_reg_reg[15]_bret__2/CLR  (IS_INVERTED)
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clkout1_primitive_1 rise edge)
+                                                      0.000     0.000 r  
+    PS9_X0Y0             PS9                          0.000     0.000 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/PS9_inst/PMCRCLKCLK[0]
+                         net (fo=1, routed)           0.000     0.000    inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/pmc_pl_ref_clk[0]
+    BUFG_PS_X1Y6         BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.082     0.082 r  inst_static/inst_int_static/versal_cips_0/inst/pspmc_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+                         net (fo=1, routed)           1.674     1.756    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X11Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                      0.029     1.785 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.267     2.052    inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X11Y0         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.113 r  inst_static/inst_int_static/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+                         net (fo=207942, routed)      1.117     3.230    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clk_in1
+    MMCM_X12Y0           MMCME5 (Prop_MMCM_CLKIN1_CLKOUT0)
+                                                     -1.237     1.993 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/MMCME5_inst/CLKOUT0
+                         net (fo=1, routed)           0.300     2.293    inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/clkout1_primitive
+    BUFGCE_X12Y22        BUFGCE (Prop_BUFCE_BUFGCE_I_O)
+                                                      0.061     2.354 r  inst_shell/inst_shell_ctrl_cc/inst_design_ctrl/clk_wiz_0/inst/clock_primitive_inst/BUFG_clkout1_inst/O
+    X7Y2 (CLOCK_ROOT)    net (fo=423415, routed)      2.694     5.048    inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/clk
+    SLICE_X80Y196        FDCE                                         r  inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/data_reg_reg[15]_bret__2/C
+                         clock pessimism             -1.135     3.913    
+    SLICE_X80Y196        FDCE (Remov_AFF_SLICEL_C_CLR)
+                                                      0.007     3.920    inst_shell/inst_dynamic/inst_user_wrapper_2/inst_user_c0_2/inst_aes_top/GEN_AES_PAR[0].GEN_AES_PIPE/GEN_AES[3].GEN_SX.SX/GEN_AES_REG/data_reg_reg[15]_bret__2
+  -------------------------------------------------------------------
+                         required time                         -3.920    
+                         arrival time                           4.763    
+  -------------------------------------------------------------------
+                         slack                                  0.843    
+
+
+
+
+
