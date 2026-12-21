@@ -29,6 +29,8 @@
 #   u55c: u55c_g3x16, XDMA Gen3x16, 250 MHz (default clocks)
 #   v80:  v80_g4x16,  QDMA Gen4x16, 410 MHz
 #   v80 with -DPCIE_BIFURCATED=1: v80_2xg5x8, two QDMA Gen5x8 (two shells), 410 MHz
+#   vck5000: vck5000_g4x8, CPM4 QDMA Gen4x8, 250 MHz (the static layer is fixed at 250); EN_PR=0 (default) and the
+#            build flags below, as the VCK5000 requires. Only for the VCK5000 PCIe R+W bar of Fig. 1b (3.2_ddr)
 cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
@@ -54,6 +56,9 @@ if(FDEV_NAME STREQUAL "v80")
     set(UCLK_F 410)
     set(PLACE_DIRECTIVE AggressiveExplore)
     set(PLACE_SUBDIRECTIVE "Floorplan.ExtraTimingOpt.high;Floorplan.ExtraTimingUpdate;GPlace.ExtraTimingOpt.high;GPlace.ExtraTimingUpdate;DPlace.ExtraTimingOpt.high;DPlace.ExtraTimingUpdate")
+elseif(FDEV_NAME STREQUAL "vck5000")
+    set(PCIE_GEN 4)
+    set(ACLK_F 250)
 endif()
 
 validation_checks_hw()

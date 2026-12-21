@@ -22,7 +22,9 @@
 # SOFTWARE.
 ######################################################################################
 
-"""Fig. 1a: PCIe loopback throughput over the transfer size, one line per configuration.
+"""Fig. 1a: PCIe loopback throughput over the transfer size, one line per configuration (U55C and V80).
+
+The VCK5000 CSV (pci_vck5000_*.csv) only feeds the VCK5000 PCIe R+W bar of Fig. 1b (3.2_ddr) and is not plotted here.
 
     python3 scripts/plot_pci.py --paper   # results/paper-src/*.csv -> figures/paper-src/
     python3 scripts/plot_pci.py           # results/*.csv (written by sw/pci_bench) -> figures/
@@ -49,6 +51,7 @@ args = parser.parse_args()
 
 sub = 'paper-src' if args.paper else ''
 df = pd.concat(pd.read_csv(f) for f in sorted(glob.glob(os.path.join(EXP_DIR, 'results', sub, '*.csv'))))
+df = df[df['board'].isin(['u55c', 'v80'])]
 
 font = ps.FONT_COLUMN
 markers = ['o', 's', '^', 'D']
