@@ -1,0 +1,163 @@
+diff --git a/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu b/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu
+index 01cb00b..33bdf14 100644
+--- a/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu
++++ b/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu
+@@ -47,6 +47,10 @@
+ #include <cassert>
+ #include <iostream>
+ #include <memory>
++#include <chrono>
++#include <vector>
++#include <numeric>
++#include <cmath>
+ 
+ static const char *sSDKsample = "CUDA Bandwidth Test";
+ 
+@@ -91,6 +95,11 @@ const char *sMemoryMode[] = {"PINNED", "PAGEABLE", NULL};
+ // if true, use CPU based timing for everything
+ static bool bDontUseGPUTiming;
+ 
++// sustained mode parameters (0 = disabled)
++static double g_duration_s = 0.0;
++static double g_warmup_s   = 30.0;
++static unsigned int g_sustained_size = 256 * 1024 * 1024;  // 256 MB default
++
+ int *pArgc = NULL;
+ char **pArgv = NULL;
+ 
+@@ -115,6 +124,8 @@ float testDeviceToHostTransfer(unsigned int memSize, memoryMode memMode,
+ float testHostToDeviceTransfer(unsigned int memSize, memoryMode memMode,
+                                bool wc);
+ float testDeviceToDeviceTransfer(unsigned int memSize);
++void testDeviceToDeviceSustained(unsigned int memSize, double total_s,
++                                 double warmup_s);
+ void printResultsReadable(unsigned int *memSizes, double *bandwidths,
+                           unsigned int count, memcpyKind kind,
+                           memoryMode memMode, int iNumDevs, bool wc);
+@@ -242,7 +253,7 @@ int runTest(const int argc, const char **argv) {
+     if (error_id == cudaSuccess) {
+       printf(" Device %d: %s\n", currentDevice, deviceProp.name);
+ 
+-      if (deviceProp.computeMode == cudaComputeModeProhibited) {
++      if (false) {  // computeMode removed in CUDA 13
+         fprintf(stderr,
+                 "Error: device is running in <Compute Mode Prohibited>, no "
+                 "threads can use ::cudaSetDevice().\n");
+@@ -305,6 +316,18 @@ int runTest(const int argc, const char **argv) {
+     bDontUseGPUTiming = true;
+   }
+ 
++  if (checkCmdLineFlag(argc, argv, "duration")) {
++    g_duration_s = (double)getCmdLineArgumentInt(argc, argv, "duration");
++  }
++
++  if (checkCmdLineFlag(argc, argv, "warmup")) {
++    g_warmup_s = (double)getCmdLineArgumentInt(argc, argv, "warmup");
++  }
++
++  if (checkCmdLineFlag(argc, argv, "size")) {
++    g_sustained_size = (unsigned int)getCmdLineArgumentInt(argc, argv, "size");
++  }
++
+   if (!htod && !dtoh && !dtod) {
+     // default:  All
+     htod = true;
+@@ -371,9 +394,13 @@ int runTest(const int argc, const char **argv) {
+   }
+ 
+   if (dtod) {
+-    testBandwidth((unsigned int)start, (unsigned int)end,
+-                  (unsigned int)increment, mode, DEVICE_TO_DEVICE, printmode,
+-                  memMode, startDevice, endDevice, wc);
++    if (g_duration_s > 0.0) {
++      testDeviceToDeviceSustained(g_sustained_size, g_duration_s, g_warmup_s);
++    } else {
++      testBandwidth((unsigned int)start, (unsigned int)end,
++                    (unsigned int)increment, mode, DEVICE_TO_DEVICE, printmode,
++                    memMode, startDevice, endDevice, wc);
++    }
+   }
+ 
+   // Ensure that we reset all CUDA Devices in question
+@@ -857,6 +884,81 @@ float testDeviceToDeviceTransfer(unsigned int memSize) {
+   return bandwidthInGBs;
+ }
+ 
++///////////////////////////////////////////////////////////////////////////////
++// Sustained D2D bandwidth: allocate once, loop for duration, print per-second
++// BW. Warmup iterations are run but not reported.
++// Output: one "BW_GBps,<val>" line per second during measurement phase,
++// then a summary line "SUMMARY mean=<x> std=<y> n=<n>".
++///////////////////////////////////////////////////////////////////////////////
++void testDeviceToDeviceSustained(unsigned int memSize, double total_s,
++                                 double warmup_s) {
++  using clk = std::chrono::steady_clock;
++  const int BATCH = 20;  // copies per cudaDeviceSynchronize
++
++  // allocate device buffers once
++  unsigned char *h_tmp = (unsigned char *)malloc(memSize);
++  if (!h_tmp) { fprintf(stderr, "malloc failed\n"); exit(EXIT_FAILURE); }
++  for (unsigned int i = 0; i < memSize; i++) h_tmp[i] = i & 0xff;
++
++  unsigned char *d_src, *d_dst;
++  checkCudaErrors(cudaMalloc((void **)&d_src, memSize));
++  checkCudaErrors(cudaMalloc((void **)&d_dst, memSize));
++  checkCudaErrors(cudaMemcpy(d_src, h_tmp, memSize, cudaMemcpyHostToDevice));
++  free(h_tmp);
++
++  auto t0 = clk::now();
++  auto elapsed = [&]() {
++    return std::chrono::duration<double>(clk::now() - t0).count();
++  };
++
++  // ── warmup ────────────────────────────────────────────────────────────────
++  printf("Warming up for %.0f s ...\n", warmup_s); fflush(stdout);
++  while (elapsed() < warmup_s) {
++    for (int i = 0; i < BATCH; i++)
++      checkCudaErrors(cudaMemcpy(d_dst, d_src, memSize, cudaMemcpyDeviceToDevice));
++    checkCudaErrors(cudaDeviceSynchronize());
++  }
++  printf("Warmup done. Measuring for %.0f s ...\n", total_s - warmup_s);
++  fflush(stdout);
++
++  // ── measurement ───────────────────────────────────────────────────────────
++  auto t_m0        = clk::now();
++  auto t_sec_start = t_m0;
++  long long bytes_this_sec = 0;
++  std::vector<double> per_sec_bw;
++  double measure_s = total_s - warmup_s;
++
++  while (std::chrono::duration<double>(clk::now() - t_m0).count() < measure_s) {
++    for (int i = 0; i < BATCH; i++)
++      checkCudaErrors(cudaMemcpy(d_dst, d_src, memSize, cudaMemcpyDeviceToDevice));
++    checkCudaErrors(cudaDeviceSynchronize());
++
++    bytes_this_sec += 2LL * BATCH * memSize;  // 2× for read+write
++
++    double dt = std::chrono::duration<double>(clk::now() - t_sec_start).count();
++    if (dt >= 1.0) {
++      double bw = bytes_this_sec / dt / 1e9;
++      per_sec_bw.push_back(bw);
++      printf("BW_GBps,%.3f\n", bw); fflush(stdout);
++      t_sec_start = clk::now();
++      bytes_this_sec = 0;
++    }
++  }
++
++  // ── summary ───────────────────────────────────────────────────────────────
++  if (!per_sec_bw.empty()) {
++    double mean = std::accumulate(per_sec_bw.begin(), per_sec_bw.end(), 0.0)
++                  / per_sec_bw.size();
++    double sq = 0;
++    for (double v : per_sec_bw) sq += (v - mean) * (v - mean);
++    double stddev = per_sec_bw.size() > 1 ? std::sqrt(sq / (per_sec_bw.size() - 1)) : 0;
++    printf("SUMMARY mean=%.3f std=%.3f n=%zu\n", mean, stddev, per_sec_bw.size());
++  }
++
++  checkCudaErrors(cudaFree(d_src));
++  checkCudaErrors(cudaFree(d_dst));
++}
++
+ /////////////////////////////////////////////////////////
+ // print results in an easily read format
+ ////////////////////////////////////////////////////////

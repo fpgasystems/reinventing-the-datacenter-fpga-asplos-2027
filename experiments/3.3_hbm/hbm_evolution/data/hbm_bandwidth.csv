@@ -1,0 +1,19 @@
+group,device,year,peak_bw_GBps,source_url
+NVIDIA GPU,P100,2016,720,https://images.nvidia.com/content/pdf/tesla/whitepaper/pascal-architecture-whitepaper.pdf
+NVIDIA GPU,V100,2017,900,https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf
+NVIDIA GPU,A100,2020,2000,https://www.nvidia.com/en-us/data-center/ampere-architecture/
+NVIDIA GPU,H100,2022,3350,https://www.nvidia.com/en-us/data-center/h100/
+NVIDIA GPU,H200,2024,4800,https://www.nvidia.com/en-us/data-center/h200/
+AMD GPU,R9 Fury (Fiji),2015,512,https://www.techpowerup.com/gpu-specs/radeon-r9-fury.c2736
+AMD GPU,MI25,2017,484,https://www.amd.com/en/support/downloads/drivers.html/accelerators/instinct/instinct-mi-series/instinct-mi25.html
+AMD GPU,MI60,2018,1000,https://www.amd.com/en/support/downloads/drivers.html/accelerators/instinct/instinct-mi-series/instinct-mi60.html
+AMD GPU,MI100,2020,1230,https://www.amd.com/en/technologies/cdna.html
+AMD GPU,MI250X,2021,3200,https://www.amd.com/en/technologies/cdna.html
+AMD GPU,MI325X,2024,6000,https://www.amd.com/en/technologies/cdna.html
+AMD GPU,MI350X,2025,8000,https://www.amd.com/en/technologies/cdna.html
+AMD/Xilinx FPGA,Virtex VU37P,2018,460,https://www.amd.com/en/products/adaptive-socs-and-fpgas/fpga/virtex-ultrascale-plus-hbm.html
+AMD/Xilinx FPGA,Alveo U280,2019,460,https://docs.amd.com/r/en-US/ds963-u280/Summary
+AMD/Xilinx FPGA,Alveo U55C,2021,460,https://docs.amd.com/r/en-US/ds978-u55c/Summary
+AMD/Xilinx FPGA,Alveo V80,2024,819,https://docs.amd.com/r/en-US/ds1013-v80/Summary
+Intel/Altera FPGA,Stratix 10 MX,2019,512,https://www.intel.com/programmable/technical-pdfs/683181.pdf
+Intel/Altera FPGA,Agilex M,2022,820,https://www.intel.com/content/www/us/en/products/sku/232772/intel-agilex-7-fpga-mseries-039-r47a/specifications.html

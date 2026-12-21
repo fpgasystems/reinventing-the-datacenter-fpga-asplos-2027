@@ -1,0 +1,2 @@
+device,mode,runs,warmup_s,bw_mean_GBps,bw_std_GBps,power_mean_W,power_std_W,efficiency_mean_GBpJ,efficiency_std_GBpJ
+H100,dtod,5,30,3541.1586,1.8284,399.2874,0.1180,8.8687,0.0071

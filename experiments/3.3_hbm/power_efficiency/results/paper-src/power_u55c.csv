@@ -1,0 +1,4 @@
+device,mode,runs,warmup_s,bw_mean_GBps,bw_std_GBps,power_mean_W,power_std_W,efficiency_mean_GBpJ,efficiency_std_GBpJ
+U55C,only_rd,5,30,393.3694,0.0000,71.6527,0.2686,5.4900,0.0207
+U55C,only_wr,5,30,392.1721,0.0000,68.2387,0.0908,5.7471,0.0077
+U55C,simultaneous_wr_rd,5,30,384.5239,0.0000,69.2747,0.0412,5.5507,0.0033

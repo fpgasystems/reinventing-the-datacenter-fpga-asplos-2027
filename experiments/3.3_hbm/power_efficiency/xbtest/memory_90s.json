@@ -1,0 +1,15 @@
+{
+  "testcases": {
+    "memory": {
+      "HBM": {
+        "global_config": {
+          "test_sequence": [
+            {"duration": 90, "mode": "only_rd"},
+            {"duration": 90, "mode": "only_wr"},
+            {"duration": 90, "mode": "simultaneous_wr_rd"}
+          ]
+        }
+      }
+    }
+  }
+}

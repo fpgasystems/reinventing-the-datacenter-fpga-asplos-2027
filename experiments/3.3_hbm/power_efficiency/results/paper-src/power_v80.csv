@@ -1,0 +1,4 @@
+device,mode,runs,warmup_s,bw_mean_GBps,bw_std_GBps,power_mean_W,power_std_W,efficiency_mean_GBpJ,efficiency_std_GBpJ
+V80,only_rd,5,30,705.3924,0.3072,96.3353,1.7186,7.3241,0.1323
+V80,only_wr,5,30,763.6983,0.0135,94.2916,1.1672,8.1003,0.1017
+V80,simultaneous_wr_rd,5,30,566.9160,0.0678,89.6011,0.7764,6.3275,0.0549
