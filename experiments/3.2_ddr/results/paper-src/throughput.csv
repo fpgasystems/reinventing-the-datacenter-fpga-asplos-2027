@@ -1,0 +1,13 @@
+board,mem,mode,throughput_GiBps
+v80,ddr,rd,22.0543
+v80,ddr,wr,22.5729
+v80,ddr,loopback,9.0179
+v80,host,rd,23.4705
+v80,host,wr,23.4739
+v80,host,loopback,23.8281674683094
+vck5000,ddr,rd,81.0
+vck5000,ddr,wr,72.3
+vck5000,ddr,loopback,40.25
+vck5000,host,rd,12.5
+vck5000,host,wr,12.5
+vck5000,host,loopback,12.5
