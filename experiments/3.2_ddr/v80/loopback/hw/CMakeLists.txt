@@ -36,8 +36,8 @@ if(NOT FDEV_NAME STREQUAL "v80")
     message(FATAL_ERROR "FDEV_NAME must be v80")
 endif()
 
-set(SCLK_F 400)
-set(ACLK_F 400)
+set(SCLK_F 300)
+set(ACLK_F 300)
 set(N_OUTSTANDING 16)
 
 set(EN_STRM 1)

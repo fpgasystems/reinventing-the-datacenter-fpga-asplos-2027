@@ -48,10 +48,11 @@ set(SCLK_F 200)
 set(ACLK_F 200)
 set(HCLK_F 400)
 
-# Better timing closure; place_design as in the paper's build (Vivado 2025.2), the other steps are the BUILD_OPT defaults
+#Advanced directives for better timing closure
 set(BUILD_OPT 1)
 set(PLACE_DIRECTIVE AggressiveExplore)
 set(PLACE_SUBDIRECTIVE "Floorplan.ExtraTimingUpdate;GPlace.ForceSpreading.high;GPlace.ExtraTimingUpdate;DPlace.ReducePinDensity.high;DPlace.ExtraTimingOpt.high;DPlace.ExtraTimingUpdate")
+set(ROUTE_DIRECTIVE NoTimingRelaxation)
 
 set(BUILD_SHELL 0)
 set(BUILD_STATIC 1)
