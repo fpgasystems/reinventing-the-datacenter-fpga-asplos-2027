@@ -11,10 +11,10 @@
 # to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 # copies of the Software, and to permit persons to whom the Software is
 # furnished to do so, subject to the following conditions:
-
+#
 # The above copyright notice and this permission notice shall be included in all
 # copies or substantial portions of the Software.
-
+#
 # THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 # IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 # FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -30,11 +30,9 @@
 cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
-project(benchmark_ddr_rd_wr)
+project(test)
 
-if(NOT FDEV_NAME STREQUAL "v80")
-    message(FATAL_ERROR "FDEV_NAME must be v80")
-endif()
+set(FDEV_NAME "v80")
 
 set(SCLK_F 300)
 set(ACLK_F 300)

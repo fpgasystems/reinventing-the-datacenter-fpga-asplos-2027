@@ -30,7 +30,7 @@ cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 
-project(hbm_read_bench)
+project(test)
 message("*** HBM Read Benchmark — FPGA-driven stride sweep ***")
 
 # Clock frequencies (MHz)

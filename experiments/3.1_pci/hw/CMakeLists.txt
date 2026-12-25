@@ -34,7 +34,7 @@
 cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
-project(benchmark_pci_bw)
+project(test)
 
 set(EN_STRM 1)
 set(N_REGIONS 1)

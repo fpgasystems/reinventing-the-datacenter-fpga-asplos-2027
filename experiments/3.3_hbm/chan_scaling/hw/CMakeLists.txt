@@ -28,7 +28,7 @@
 cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
-project(hbm_block_benchmark)
+project(test)
 
 # Enable HBM with "block" implementation
 set(EN_MEM 1)

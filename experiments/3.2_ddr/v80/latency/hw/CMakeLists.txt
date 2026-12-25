@@ -28,13 +28,11 @@
 cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
-project(benchmark_ddr_latency)
+project(test)
 
 set(TARGET_MEM "ddr" CACHE STRING "Target memory: ddr or host")
 
-if(NOT FDEV_NAME STREQUAL "v80")
-    message(FATAL_ERROR "FDEV_NAME must be v80")
-endif()
+set(FDEV_NAME "v80")
 
 set(SCLK_F 400)
 set(ACLK_F 400)

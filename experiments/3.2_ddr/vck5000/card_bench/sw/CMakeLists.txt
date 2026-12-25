@@ -25,7 +25,7 @@
 ######################################################################################
 # CMake configuration
 cmake_minimum_required(VERSION 3.16)
-project(perf_card)
+project(test)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -46,7 +46,7 @@ message("*** Card memory benchmark [Software] ***")
 set(TARGET_DIR "${CMAKE_SOURCE_DIR}/src/")
 
 # Create build targets and link against required libraries
-set(EXEC card_bench)
+set(EXEC test)
 add_executable(${EXEC} ${TARGET_DIR}/main.cpp)
 
 target_link_libraries(${EXEC} PUBLIC Coyote)

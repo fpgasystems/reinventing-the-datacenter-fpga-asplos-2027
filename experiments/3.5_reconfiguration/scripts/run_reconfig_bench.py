@@ -25,10 +25,10 @@
 """Fig. 5: reconfiguration latency of one partial image, as measured by the Coyote driver.
 
 Program the build's full image (bitstreams/cyt_top.bit or .pdi) and load the driver first. Then, e.g.:
-    python3 scripts/run_dfx_bench.py hw/builds/build_u55c_aes_200k                 # compressed image
-    python3 scripts/run_dfx_bench.py hw/builds/build_u55c_aes_200k --uncompressed
+    python3 scripts/run_reconfig_bench.py hw/builds/build_u55c_aes_200k                 # compressed image
+    python3 scripts/run_reconfig_bench.py hw/builds/build_u55c_aes_200k --uncompressed
 
-Runs sw/build_sw/test_reconfig_latency, which loads bitstreams/config_0/vfpga_c0_0{,_uncompressed}.{bin,pdi} --iters times and
+Runs sw/build_sw/test (the benchmark), which loads bitstreams/config_0/vfpga_c0_0{,_uncompressed}.{bin,pdi} --iters times and
 checks the app against a software reference after each reconfiguration (if a check fails, the run stops without a CSV).
 Reads the time of each reconfiguration from the kernel log (`sudo dmesg`, driver built with COYOTE_DEBUG=1):
 "app reconfiguration hardware time <t> us", from the start of the bitstream transfer to the end-of-startup interrupt.
@@ -49,7 +49,7 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument('build_dir', help='hardware build folder, named build_<device>_<app>_<lut_k>k')
 parser.add_argument('--uncompressed', action='store_true', help='load the uncompressed image (default: compressed)')
 parser.add_argument('--iters', type=int, default=5, help='number of reconfigurations (default: 5)')
-parser.add_argument('--bench', default=os.path.join(EXP_DIR, 'sw', 'build_sw', 'test_reconfig_latency'), help='benchmark binary')
+parser.add_argument('--bench', default=os.path.join(EXP_DIR, 'sw', 'build_sw', 'test'), help='benchmark binary')
 parser.add_argument('--out', default=os.path.join(EXP_DIR, 'results'), help='output folder (default: results/)')
 args = parser.parse_args()
 

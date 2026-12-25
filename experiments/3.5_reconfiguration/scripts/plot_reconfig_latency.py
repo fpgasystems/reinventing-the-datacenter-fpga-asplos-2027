@@ -25,7 +25,7 @@
 """Fig. 5: DFX reconfiguration latency (bars, left axis) and latency normalised to its theoretical minimum (lines, right axis).
 
     python3 scripts/plot_reconfig_latency.py --paper   # results/paper-src/{dfx_latency_results,sizes}.csv
-    python3 scripts/plot_reconfig_latency.py           # results/dfx_*.csv (run_dfx_bench.py), results/sizes.csv (extract_sizes.py)
+    python3 scripts/plot_reconfig_latency.py           # results/dfx_*.csv (run_reconfig_bench.py), results/sizes.csv (extract_sizes.py)
 
 Bars: mean over the three apps of each app's mean latency; error bars: standard deviation over the apps.
 Lines: latency / theoretical minimum, averaged over the apps. The minimum is an image size divided by the configuration

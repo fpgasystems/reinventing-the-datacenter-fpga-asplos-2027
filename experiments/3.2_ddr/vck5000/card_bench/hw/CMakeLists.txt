@@ -32,7 +32,7 @@ cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 
-project(perf_card)
+project(test)
 message("*** Card memory benchmark [Hardware] ***")
 
 # VCK5000 only: no prebuilt static layer and no floorplan

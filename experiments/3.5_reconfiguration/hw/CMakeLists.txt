@@ -83,6 +83,8 @@ set(BUILD_STATIC 1)
 set(ACLK_F 100)
 set(BUILD_OPT 1)
 
+set(OPT_DIRECTIVE "Explore")
+
 # As in the paper's builds: end-of-startup time 250000 and uncompressed images next to the compressed ones (default)
 set(EOS_TIME 250000)
 set(UNCOMPRESSED_BITSTREAM 1)

@@ -25,7 +25,7 @@
 """Fig. 1b: V80 and VCK5000 peak throughput of DDR vs PCIe (host memory) for RD, WR and R+W, in GiB/s.
 
 Reads throughput.csv (board,mem,mode,throughput_GiBps; one row per bar, the latest row wins), written by the benchmarks:
-rd_wr_bench (DDR; host = PCIe RD/WR on the Coyote Example 7 bitstream), loopback_bench (V80 DDR R+W) and card_bench
+v80/rd_wr (DDR; host = PCIe RD/WR on the Coyote Example 7 bitstream), v80/loopback (V80 DDR R+W) and vck5000/card_bench
 (VCK5000 DDR RD/WR/R+W). The PCIe R+W bars (mem=host, mode=loopback) are the host loopback of 3.1_pci: without --paper they
 are taken from 3.1_pci/results/pci_<board>_gen4_1dev.csv (its peak), since no benchmark of this experiment measures them.
 Layout of the paper's Fig. 1 panel (b); a board is drawn if it has rows, a missing bar is left empty.

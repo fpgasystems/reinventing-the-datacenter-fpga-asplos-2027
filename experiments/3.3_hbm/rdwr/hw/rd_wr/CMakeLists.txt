@@ -29,7 +29,7 @@ cmake_minimum_required(VERSION 3.16)
 include(${CMAKE_SOURCE_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 
-project(example_07_perf_fpga)
+project(test)
 message("*** Coyote Example 7: Data Movement Initiated by the FPGA [Hardware] ***")
 
 # Enables host stream

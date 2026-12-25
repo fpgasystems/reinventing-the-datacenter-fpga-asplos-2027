@@ -25,7 +25,7 @@
 ######################################################################################
 
 cmake_minimum_required(VERSION 3.16)
-project(hbm_read_bench)
+project(test)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -34,7 +34,7 @@ endif()
 include(${CMAKE_SOURCE_DIR}/../../../../common/cmake/artifact.cmake)
 add_subdirectory(${CYT_DIR}/sw ${CMAKE_BINARY_DIR}/coyote)
 
-set(EXEC hbm_bench)
+set(EXEC test)
 add_executable(${EXEC} ${CMAKE_SOURCE_DIR}/src/main.cpp)
 target_compile_features(${EXEC} PRIVATE cxx_std_17)
 target_link_libraries(${EXEC} PUBLIC Coyote)

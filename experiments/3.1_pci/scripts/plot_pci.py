@@ -27,7 +27,7 @@
 The VCK5000 CSV (pci_vck5000_*.csv) only feeds the VCK5000 PCIe R+W bar of Fig. 1b (3.2_ddr) and is not plotted here.
 
     python3 scripts/plot_pci.py --paper   # results/paper-src/*.csv -> figures/paper-src/
-    python3 scripts/plot_pci.py           # results/*.csv (written by sw/pci_bench) -> figures/
+    python3 scripts/plot_pci.py           # results/*.csv (written by the sw benchmark, sw/build_sw/test) -> figures/
 """
 
 import argparse
