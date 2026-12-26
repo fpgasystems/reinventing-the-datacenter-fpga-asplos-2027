@@ -1,0 +1,89 @@
+meabo -C 2
+Meabo v1.0
+Program started at Sat Nov 20 04:32:35 2021
+
+sh: line 1: objdump: command not found
+Binary built with
+sh: line 1: objdump: command not found
+Binary built with
+Binding to cpu set...
+-------- Input data --------
+Number of cpus 2
+Array size 1048576
+Linked list size 16777216
+Number of rows 16384
+Number of columns 16384
+Number of particles 1048576
+Number of palindromes 1024
+Number of random locations 2097152
+Number of iterations 1000
+----------------------------
+Starting array initialisation...
+Starting sparse matrix initialisation...
+Starting linked list initialisation...
+Starting particles initialisation...
+Per-phase core-binding enabled...
+All initialization completed at Sat Nov 20 04:33:29 2021
+
+Starting phase 1... Sat Nov 20 04:33:29 2021
+
+Reseting affinity...
+Phase 1 duration (ns): 6253515280
+Phase 1 completed at Sat Nov 20 04:33:35 2021
+
+Starting phase 2...Sat Nov 20 04:33:35 2021
+
+Reseting affinity...
+Phase 2 duration (ns): 24376985590
+Phase 2 completed at Sat Nov 20 04:33:59 2021
+
+Starting phase 3...Sat Nov 20 04:33:59 2021
+
+Reseting affinity...
+Phase 3 duration (ns): 2273026200
+Phase 3 completed at Sat Nov 20 04:34:02 2021
+
+Starting phase 4...Sat Nov 20 04:34:02 2021
+
+Reseting affinity...
+Phase 4 duration (ns): 3713450780
+Phase 4 completed at Sat Nov 20 04:34:05 2021
+
+Starting phase 5...Sat Nov 20 04:34:05 2021
+
+Reseting affinity...
+Phase 5 duration (ns): 43231089470
+Phase 5 completed at Sat Nov 20 04:34:49 2021
+
+Starting phase 6...Sat Nov 20 04:34:49 2021
+
+Reseting affinity...
+Phase 6 duration (ns): 187510652390
+Phase 6 completed at Sat Nov 20 04:37:56 2021
+
+Starting phase 7...Sat Nov 20 04:37:56 2021
+
+Reseting affinity...
+Phase 7 duration (ns): 144174683770
+Phase 7 completed at Sat Nov 20 04:40:20 2021
+
+Starting phase 8...Sat Nov 20 04:40:20 2021
+
+Reseting affinity...
+Phase 8 duration (ns): 6281770640
+Phase 8 completed at Sat Nov 20 04:40:27 2021
+
+Starting phase 9...Sat Nov 20 04:40:27 2021
+
+Reseting affinity...
+Phase 9 duration (ns): 433319500
+Phase 9 completed at Sat Nov 20 04:40:27 2021
+
+Starting phase 10...Sat Nov 20 04:40:27 2021
+
+Reseting affinity...
+Phase 10 duration (ns): 39149276220
+Phase 10 completed at Sat Nov 20 04:41:06 2021
+
+Total execution time (ns): 457397769840
+Program execution completed at Sat Nov 20 04:41:06 2021

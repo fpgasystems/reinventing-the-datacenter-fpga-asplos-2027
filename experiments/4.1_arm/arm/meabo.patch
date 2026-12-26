@@ -1,0 +1,13 @@
+diff --git a/validation.h b/validation.h
+index 4488f45..677dca0 100644
+--- a/validation.h
++++ b/validation.h
+@@ -106,7 +106,7 @@ typedef union udouble {
+         phase, ctime(&rawtime)); \
+     })
+ 
+-void (*compute_fct)(int time_t, va_list);
++typedef void (*compute_fct)(int time_t, va_list);
+ 
+ void full_validation(void (*compute_fct)(int, time_t, va_list), 
+     int phase, time_t rawtime, int nr_params, ...);
