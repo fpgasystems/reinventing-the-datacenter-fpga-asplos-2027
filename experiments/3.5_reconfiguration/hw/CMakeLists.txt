@@ -85,9 +85,9 @@ set(BUILD_OPT 1)
 
 set(OPT_DIRECTIVE "Explore")
 
-# Workaround for a Vivado bug: in this config, the placer sometimes picks directive "Explore"
-# with Auto_1 which for some reason stalls. Anyway, use any other directive, which doesn't 
-# affect bitstream siz or reconfiguration latency.
+# Workaround for a Vivado 2025.2 placer bug (Coyote known issue BLD-19): the placer's physical synthesis can create
+# cells it cannot place, and placement stalls (seen with dist at 400k on the U55C). 
+set(PLACE_NO_PSIP 1)
 if(FDEV_NAME STREQUAL "u55c" AND TARGET_APP STREQUAL "dist" AND LUT_K EQUAL 400)
     set(PLACE_DIRECTIVE "AltSpreadLogic_low")
 endif()
