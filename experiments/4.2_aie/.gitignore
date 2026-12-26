@@ -1,0 +1,4 @@
+/results/*.log
+/results/*.csv
+/hw/builds/
+/builds/
