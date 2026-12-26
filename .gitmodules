@@ -2,3 +2,6 @@
 	path = coyote
 	url = https://github.com/fpgasystems/Coyote.git
 	branch = artefacts/asplos-2027
+[submodule "experiments/4.3_hardening/crossbar/libstf"]
+	path = experiments/4.3_hardening/crossbar/libstf
+	url = https://github.com/fpgasystems/libstf
