@@ -1,0 +1,369 @@
+From c10e488bbfacc2434bfd7fa15b69ac6039fc8ce4 Mon Sep 17 00:00:00 2001
+From: artifact <artifact@localhost>
+Date: Sat, 26 Dec 2026 02:16:10 +0000
+Subject: [PATCH 1/6] fix(hw): give the Versal static layer its own AXI-Lite
+ slice and decoupler
+
+The static layer's Arm path instantiated the shell's axil_reg_array and
+axil_decoupler_rsp, which the static project does not read, so static
+synthesis failed (module 'axil_reg_array' not found). Add static copies
+and an AXI-Lite register slice IP, as for the other static modules.
+
+Assisted-by: Claude Code
+---
+ .../decouplers/axil_decoupler_rsp_static.sv   | 158 ++++++++++++++++++
+ .../common/regs/axil_reg_array_static.sv      |  56 +++++++
+ hw/hdl/static/common/regs/axil_reg_static.sv  |  83 +++++++++
+ hw/templates/versal/static_top_tmplt.txt      |   4 +-
+ scripts/ip_inst/pci_infrastructure.tcl        |   3 +
+ 5 files changed, 302 insertions(+), 2 deletions(-)
+ create mode 100644 hw/hdl/static/common/decouplers/axil_decoupler_rsp_static.sv
+ create mode 100644 hw/hdl/static/common/regs/axil_reg_array_static.sv
+ create mode 100644 hw/hdl/static/common/regs/axil_reg_static.sv
+
+diff --git a/hw/hdl/static/common/decouplers/axil_decoupler_rsp_static.sv b/hw/hdl/static/common/decouplers/axil_decoupler_rsp_static.sv
+new file mode 100644
+index 00000000..c67ad69d
+--- /dev/null
++++ b/hw/hdl/static/common/decouplers/axil_decoupler_rsp_static.sv
+@@ -0,0 +1,158 @@
++/**
++ * This file is part of the Coyote <https://github.com/fpgasystems/Coyote>
++ *
++ * MIT Licence
++ * Copyright (c) 2026, Systems Group, ETH Zurich
++ * All rights reserved.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy
++ * of this software and associated documentation files (the "Software"), to deal
++ * in the Software without restriction, including without limitation the rights
++ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ * copies of the Software, and to permit persons to whom the Software is
++ * furnished to do so, subject to the following conditions:
++
++ * The above copyright notice and this permission notice shall be included in all
++ * copies or substantial portions of the Software.
++
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ * SOFTWARE.
++ */
++
++
++
++`timescale 1ns / 1ps
++
++import lynxTypes::*;
++/**
++ * @brief AXI4-Lite decoupler that answers every access while decoupled, so that the master (the Arm cores) never stalls
++ *
++ * While decouple is set, nothing reaches m_axi, and every access, including one sent to m_axi and not yet answered,
++ * gets OKAY here: reads return all ones, writes are dropped (an error response would be an external abort on the Arm cores).
++ * Late m_axi responses are dropped. One access per direction is in flight. The m side must be reset before decouple is released.
++ * Used by the static layer (Arm aperture) and the shell (vFPGA control windows).
++ */
++module axil_decoupler_rsp_static (
++    input  logic                    aclk,
++    input  logic                    aresetn,
++
++    input  logic                    decouple,
++
++    AXI4L.s                         s_axi,
++    AXI4L.m                         m_axi
++);
++
++// An access sent to m_axi and not yet answered (busy), and the response towards s_axi (valid)
++logic rd_busy, r_valid, rd_req, rd_acc;
++logic wr_busy, b_valid, wr_req, wr_acc;
++logic aw_sent, w_sent;
++logic [AXIL_DATA_BITS-1:0] r_data;
++logic [1:0] r_resp, b_resp;
++
++// -----------------------------------------------------------------------------------------------------------------------
++// Read
++// -----------------------------------------------------------------------------------------------------------------------
++assign rd_req = s_axi.arvalid && ~rd_busy && ~r_valid;
++assign rd_acc = s_axi.arvalid && s_axi.arready;
++
++assign m_axi.araddr     = s_axi.araddr;
++assign m_axi.arprot     = s_axi.arprot;
++assign m_axi.arqos      = s_axi.arqos;
++assign m_axi.arregion   = s_axi.arregion;
++assign m_axi.arvalid    = rd_req && ~decouple;
++assign m_axi.rready     = 1'b1;
++
++assign s_axi.arready    = rd_req && (decouple || m_axi.arready);
++assign s_axi.rvalid     = r_valid;
++assign s_axi.rdata      = r_data;
++assign s_axi.rresp      = r_resp;
++
++always_ff @(posedge aclk) begin
++    if(~aresetn) begin
++        rd_busy <= 1'b0;
++        r_valid <= 1'b0;
++        r_data <= 0;
++        r_resp <= 0;
++    end
++    else begin
++        if(rd_acc && ~decouple)
++            rd_busy <= 1'b1;
++        else if(decouple || m_axi.rvalid)
++            rd_busy <= 1'b0;
++
++        if(s_axi.rvalid && s_axi.rready)
++            r_valid <= 1'b0;
++
++        if(decouple && (rd_busy || rd_acc)) begin
++            r_valid <= 1'b1;
++            r_data <= '1;
++            r_resp <= 2'b00;
++        end
++        else if(rd_busy && m_axi.rvalid) begin
++            r_valid <= 1'b1;
++            r_data <= m_axi.rdata;
++            r_resp <= m_axi.rresp;
++        end
++    end
++end
++
++// -----------------------------------------------------------------------------------------------------------------------
++// Write
++// -----------------------------------------------------------------------------------------------------------------------
++assign wr_req = s_axi.awvalid && s_axi.wvalid && ~wr_busy && ~b_valid;
++assign wr_acc = s_axi.awvalid && s_axi.awready;
++
++assign m_axi.awaddr     = s_axi.awaddr;
++assign m_axi.awprot     = s_axi.awprot;
++assign m_axi.awqos      = s_axi.awqos;
++assign m_axi.awregion   = s_axi.awregion;
++assign m_axi.awvalid    = wr_req && ~decouple && ~aw_sent;
++assign m_axi.wdata      = s_axi.wdata;
++assign m_axi.wstrb      = s_axi.wstrb;
++assign m_axi.wvalid     = wr_req && ~decouple && ~w_sent;
++assign m_axi.bready     = 1'b1;
++
++// AW and W are taken together, once both are sent to m_axi or here (decoupled)
++assign s_axi.awready    = wr_req && (decouple || ((aw_sent || m_axi.awready) && (w_sent || m_axi.wready)));
++assign s_axi.wready     = s_axi.awready;
++assign s_axi.bvalid     = b_valid;
++assign s_axi.bresp      = b_resp;
++
++always_ff @(posedge aclk) begin
++    if(~aresetn) begin
++        wr_busy <= 1'b0;
++        aw_sent <= 1'b0;
++        w_sent <= 1'b0;
++        b_valid <= 1'b0;
++        b_resp <= 0;
++    end
++    else begin
++        if(wr_acc && ~decouple)
++            wr_busy <= 1'b1;
++        else if(decouple || m_axi.bvalid)
++            wr_busy <= 1'b0;
++
++        // m_axi can take AW and W in different cycles
++        aw_sent <= ~wr_acc && (aw_sent || (m_axi.awvalid && m_axi.awready));
++        w_sent <= ~wr_acc && (w_sent || (m_axi.wvalid && m_axi.wready));
++
++        if(s_axi.bvalid && s_axi.bready)
++            b_valid <= 1'b0;
++
++        if(decouple && (wr_busy || wr_acc)) begin
++            b_valid <= 1'b1;
++            b_resp <= 2'b00;
++        end
++        else if(wr_busy && m_axi.bvalid) begin
++            b_valid <= 1'b1;
++            b_resp <= m_axi.bresp;
++        end
++    end
++end
++
++endmodule
+diff --git a/hw/hdl/static/common/regs/axil_reg_array_static.sv b/hw/hdl/static/common/regs/axil_reg_array_static.sv
+new file mode 100644
+index 00000000..faaaada5
+--- /dev/null
++++ b/hw/hdl/static/common/regs/axil_reg_array_static.sv
+@@ -0,0 +1,56 @@
++/**
++ * This file is part of the Coyote <https://github.com/fpgasystems/Coyote>
++ *
++ * MIT Licence
++ * Copyright (c) 2021-2026, Systems Group, ETH Zurich
++ * All rights reserved.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy
++ * of this software and associated documentation files (the "Software"), to deal
++ * in the Software without restriction, including without limitation the rights
++ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ * copies of the Software, and to permit persons to whom the Software is
++ * furnished to do so, subject to the following conditions:
++
++ * The above copyright notice and this permission notice shall be included in all
++ * copies or substantial portions of the Software.
++
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ * SOFTWARE.
++ */
++
++
++`timescale 1ns / 1ps
++
++import lynxTypes::*;
++
++`include "axi_macros.svh"
++
++module axil_reg_array_static #(
++    parameter integer                       N_STAGES = 2
++) (
++    input  logic                            aclk,
++    input  logic                            aresetn,
++
++    AXI4L.s                             s_axi,
++    AXI4L.m                            m_axi
++);
++
++// ----------------------------------------------------------------------------------------------------------------------- 
++// Register slices
++// ----------------------------------------------------------------------------------------------------------------------- 
++AXI4L axi_s [N_STAGES+1] (.*);
++
++`AXIL_ASSIGN(s_axi, axi_s[0])
++`AXIL_ASSIGN(axi_s[N_STAGES], m_axi)
++
++for(genvar i = 0; i < N_STAGES; i++) begin
++    axil_reg_static inst_reg (.aclk(aclk), .aresetn(aresetn), .s_axi(axi_s[i]), .m_axi(axi_s[i+1]));  
++end
++
++endmodule
+\ No newline at end of file
+diff --git a/hw/hdl/static/common/regs/axil_reg_static.sv b/hw/hdl/static/common/regs/axil_reg_static.sv
+new file mode 100644
+index 00000000..0dd15291
+--- /dev/null
++++ b/hw/hdl/static/common/regs/axil_reg_static.sv
+@@ -0,0 +1,83 @@
++/**
++ * This file is part of the Coyote <https://github.com/fpgasystems/Coyote>
++ *
++ * MIT Licence
++ * Copyright (c) 2021-2026, Systems Group, ETH Zurich
++ * All rights reserved.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy
++ * of this software and associated documentation files (the "Software"), to deal
++ * in the Software without restriction, including without limitation the rights
++ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++ * copies of the Software, and to permit persons to whom the Software is
++ * furnished to do so, subject to the following conditions:
++
++ * The above copyright notice and this permission notice shall be included in all
++ * copies or substantial portions of the Software.
++
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ * SOFTWARE.
++ */
++
++
++`timescale 1ns / 1ps
++
++import lynxTypes::*;
++
++module axil_reg_static (
++	input logic 			aclk,
++	input logic 			aresetn,
++	
++	AXI4L.s 			s_axi,
++	AXI4L.m			m_axi
++);
++
++axil_register_slice_static inst_reg_slice (
++    .aclk(aclk),
++    .aresetn(aresetn),
++    .s_axi_awaddr(s_axi.awaddr),
++    .s_axi_awprot(s_axi.awprot),
++    .s_axi_awvalid(s_axi.awvalid),
++    .s_axi_awready(s_axi.awready),
++    .s_axi_araddr(s_axi.araddr),
++    .s_axi_arprot(s_axi.arprot),
++    .s_axi_arvalid(s_axi.arvalid),
++    .s_axi_arready(s_axi.arready),
++    .s_axi_wdata(s_axi.wdata),
++    .s_axi_wstrb(s_axi.wstrb),
++    .s_axi_wvalid(s_axi.wvalid),
++    .s_axi_wready(s_axi.wready),
++    .s_axi_bresp(s_axi.bresp),
++    .s_axi_bvalid(s_axi.bvalid),
++    .s_axi_bready(s_axi.bready),
++    .s_axi_rdata(s_axi.rdata),
++    .s_axi_rresp(s_axi.rresp),
++    .s_axi_rvalid(s_axi.rvalid),
++    .s_axi_rready(s_axi.rready),
++    .m_axi_awaddr(m_axi.awaddr),
++    .m_axi_awprot(m_axi.awprot),
++    .m_axi_awvalid(m_axi.awvalid),
++    .m_axi_awready(m_axi.awready),
++    .m_axi_araddr(m_axi.araddr),
++    .m_axi_arprot(m_axi.arprot),
++    .m_axi_arvalid(m_axi.arvalid),
++    .m_axi_arready(m_axi.arready),
++    .m_axi_wdata(m_axi.wdata),
++    .m_axi_wstrb(m_axi.wstrb),
++    .m_axi_wvalid(m_axi.wvalid),
++    .m_axi_wready(m_axi.wready),
++    .m_axi_bresp(m_axi.bresp),
++    .m_axi_bvalid(m_axi.bvalid),
++    .m_axi_bready(m_axi.bready),
++    .m_axi_rdata(m_axi.rdata),
++    .m_axi_rresp(m_axi.rresp),
++    .m_axi_rvalid(m_axi.rvalid),
++    .m_axi_rready(m_axi.rready)
++);
++
++endmodule
+\ No newline at end of file
+diff --git a/hw/templates/versal/static_top_tmplt.txt b/hw/templates/versal/static_top_tmplt.txt
+index 83cf389f..7b899539 100644
+--- a/hw/templates/versal/static_top_tmplt.txt
++++ b/hw/templates/versal/static_top_tmplt.txt
+@@ -954,8 +954,8 @@ module static_top (
+         end
+     end
+ 
+-    axil_reg_array #(.N_STAGES(N_REG_STAT_S0)) inst_s0_axi_arm (.aclk(xclk), .aresetn(arm_resetn), .s_axi(axi_arm_int), .m_axi(axi_arm_s0));
+-    axil_decoupler_rsp inst_s1_axi_arm (.aclk(xclk), .aresetn(arm_resetn), .decouple(decouple_shell), .s_axi(axi_arm_s0), .m_axi(m_axi_arm));
++    axil_reg_array_static #(.N_STAGES(N_REG_STAT_S0)) inst_s0_axi_arm (.aclk(xclk), .aresetn(arm_resetn), .s_axi(axi_arm_int), .m_axi(axi_arm_s0));
++    axil_decoupler_rsp_static inst_s1_axi_arm (.aclk(xclk), .aresetn(arm_resetn), .decouple(decouple_shell), .s_axi(axi_arm_s0), .m_axi(m_axi_arm));
+ 
+     logic_reg_array_static #(.N_STAGES(N_REG_STAT_S0), .DATA_BITS(16)) inst_s0_arm_irq (.aclk(xclk), .aresetn(arm_resetn), .s_data(arm_irq_s0), .m_data(arm_irq_int));
+     logic_decoupler_static #(.DATA_BITS(16)) inst_s1_arm_irq (.decouple(decouple_shell), .s_data(s_arm_irq), .m_data(arm_irq_s0));
+diff --git a/scripts/ip_inst/pci_infrastructure.tcl b/scripts/ip_inst/pci_infrastructure.tcl
+index 1c1f99d2..85e2fc27 100644
+--- a/scripts/ip_inst/pci_infrastructure.tcl
++++ b/scripts/ip_inst/pci_infrastructure.tcl
+@@ -6,6 +6,9 @@
+ create_ip -name axi_register_slice -vendor xilinx.com -library ip -version 2.1 -module_name axi_register_slice_static_512
+ set_property -dict [list CONFIG.ADDR_WIDTH {64} CONFIG.DATA_WIDTH {512} CONFIG.REG_AW {1} CONFIG.REG_AR {1} CONFIG.REG_B {1} CONFIG.ID_WIDTH {4} CONFIG.MAX_BURST_LENGTH {14} CONFIG.NUM_READ_OUTSTANDING {32} CONFIG.NUM_WRITE_OUTSTANDING {32}] [get_ips axi_register_slice_static_512]
+ 
++create_ip -name axi_register_slice -vendor xilinx.com -library ip -version 2.1 -module_name axil_register_slice_static
++set_property -dict [list CONFIG.PROTOCOL {AXI4LITE} CONFIG.ADDR_WIDTH {64} CONFIG.DATA_WIDTH {64} CONFIG.REG_AW {1} CONFIG.REG_AR {1} CONFIG.REG_W {1} CONFIG.REG_R {1} CONFIG.REG_B {1} ] [get_ips axil_register_slice_static]
++
+ create_ip -name axis_register_slice -vendor xilinx.com -library ip -version 1.1 -module_name axis_register_slice_static_512
+ set_property -dict [list CONFIG.TDATA_NUM_BYTES {64} CONFIG.REG_CONFIG {8} CONFIG.HAS_TKEEP {1} CONFIG.HAS_TLAST {1}] [get_ips axis_register_slice_static_512]
+ 

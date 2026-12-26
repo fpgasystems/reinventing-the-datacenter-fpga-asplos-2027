@@ -1,0 +1,31 @@
+From 8eed2f9de2bc8594445bee305cb69a007d569139 Mon Sep 17 00:00:00 2001
+From: artifact <artifact@localhost>
+Date: Sat, 26 Dec 2026 02:16:10 +0000
+Subject: [PATCH 6/6] fix(build): let root log in on the Arm Linux console
+
+build_linux.sh turns off every root file system option of a new project, so PetaLinux 2025.2 images lock root (root:* in shadow) and nobody can log in on the console. Keep imagefeature-empty-root-password, as PetaLinux debug images have it.
+
+Assisted-by: Claude Code
+---
+ scripts/linux/build_linux.sh.in | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/linux/build_linux.sh.in b/scripts/linux/build_linux.sh.in
+index 81c9322f..cae1bc12 100644
+--- a/scripts/linux/build_linux.sh.in
++++ b/scripts/linux/build_linux.sh.in
+@@ -71,11 +71,11 @@ else
+     TTY=hvc0; CONSOLE="console=hvc0"
+ fi
+ set_cfg CONFIG_SUBSYSTEM_USER_CMDLINE "CONFIG_SUBSYSTEM_USER_CMDLINE=\"$CONSOLE clk_ignore_unused uio_pdrv_genirq.of_id=generic-uio\""
+-# Small initramfs: sysvinit and busybox (packagegroup-core-boot) only, plus coyote-arm (below)
+-# (set once, so packages added later with petalinux-config -c rootfs are kept)
++# Small initramfs: sysvinit and busybox (packagegroup-core-boot) only, plus coyote-arm (below), and root logs in on the console
++# without a password (PetaLinux 2025.2 locks root otherwise). Set once, so packages added later with petalinux-config -c rootfs are kept
+ if [ "$NEW" = 1 ]; then
+     sed -i -e '/^CONFIG_system-/!s/^CONFIG_\(.*\)=y$/# CONFIG_\1 is not set/' \
+-           -e 's/^# CONFIG_\(packagegroup-core-boot\|Init-manager-sysvinit\) is not set$/CONFIG_\1=y/' \
++           -e 's/^# CONFIG_\(packagegroup-core-boot\|Init-manager-sysvinit\|imagefeature-empty-root-password\) is not set$/CONFIG_\1=y/' \
+            -e 's/^CONFIG_ADD_USERS_TO_SUDOERS=.*/CONFIG_ADD_USERS_TO_SUDOERS=""/' project-spec/configs/rootfs_config
+ fi
+ cp "$C/system-user.dtsi" "$B/bitstreams/coyote_arm.dtsi" project-spec/meta-user/recipes-bsp/device-tree/files/
