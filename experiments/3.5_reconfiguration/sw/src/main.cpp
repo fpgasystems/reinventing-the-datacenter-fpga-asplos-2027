@@ -133,7 +133,7 @@ static bool test_dist(coyote::cThread &cthread) {
 
 // Loads a partial bitstream into vFPGA 0, --iters times, and after each reconfiguration checks the loaded app against
 // a software reference (reference.hpp). The Coyote driver logs the time of each reconfiguration to the kernel log;
-// scripts/run_dfx_bench.py runs this binary and reads it from there. Exits with EXIT_FAILURE if a check fails.
+// scripts/run_reconfig_bench.py runs this binary and reads it from there. Exits with EXIT_FAILURE if a check fails.
 int main(int argc, char* argv[]) {
     std::string bitstream_path, app;
     int iters;

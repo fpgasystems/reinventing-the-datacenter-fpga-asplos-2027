@@ -50,6 +50,9 @@ DEVICES = ['u55c', 'v80']
 APPS = ['aes', 'hll', 'dist']
 LUT_KS = [200, 400, 600, 800]
 
+# The system cmake, resolved before sourcing the Xilinx tools: some versions (e.g. Vitis 2023.2) put an old cmake first in PATH
+CMAKE = shutil.which('cmake')
+
 running = {}        # build name -> child process, for clean-up on Ctrl+C
 lock = threading.Lock()
 
@@ -74,7 +77,7 @@ def build(device, app, lut_k, settings, clean):
     os.makedirs(build_dir)
 
     script = ''.join(f'source {s} > /dev/null 2>&1\n' for s in settings)
-    script += f'cmake ../.. -DFDEV_NAME={device} -DTARGET_APP={app} -DLUT_K={lut_k} > cmake.log 2>&1 || exit 1\n'
+    script += f'{CMAKE} ../.. -DFDEV_NAME={device} -DTARGET_APP={app} -DLUT_K={lut_k} > cmake.log 2>&1 || exit 1\n'
     script += 'make project > project.log 2>&1 || exit 2\n'
     script += 'make bitgen > bitgen.log 2>&1 || exit 3\n'
 
@@ -108,6 +111,8 @@ def main():
     parser.add_argument('--xilinx-dir', default='/tools/Xilinx', help='Xilinx tools install folder (default: /tools/Xilinx)')
     parser.add_argument('--clean', action='store_true', help='remove an existing build folder instead of failing')
     args = parser.parse_args()
+    if CMAKE is None:
+        sys.exit('cmake not found in PATH')
 
     settings = vivado_settings(args.xilinx_dir, args.vivado)
     if not settings:

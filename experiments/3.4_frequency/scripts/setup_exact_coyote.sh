@@ -25,7 +25,7 @@
 
 
 # Creates two worktrees of the coyote/ submodule with the paper's Coyote (branch other/freq-experiments):
-#   paper_coyote/vivado_versions:   33efd41f (Table 3; vivado_versions/ always builds on it)
+#   paper_coyote/vivado_versions:   33efd41f (Table 3; vivado_versions/ with -DPAPER_EXACT=1)
 #   paper_coyote/design_randomness: b9f18263 (Table 4: 33efd41f + RANDOM_VAR; design_randomness/ with -DPAPER_EXACT=1)
 # Usage: bash scripts/setup_exact_coyote.sh
 set -euo pipefail

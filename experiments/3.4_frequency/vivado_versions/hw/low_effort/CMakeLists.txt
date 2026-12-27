@@ -24,8 +24,13 @@
 # SOFTWARE.
 ######################################################################################
 
+# Coyote: -DPAPER_EXACT=1 uses the paper's, other/freq-experiments at 33efd41f (scripts/setup_exact_coyote.sh);
+# the default is the artifact's coyote/ submodule
 cmake_minimum_required(VERSION 3.5)
-set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../paper_coyote/vivado_versions CACHE PATH "Coyote worktree at 33efd41f")
+set(PAPER_EXACT 0 CACHE BOOL "Build on the paper's Coyote (33efd41f)")
+if(PAPER_EXACT)
+    set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../paper_coyote/vivado_versions CACHE PATH "Coyote worktree at 33efd41f")
+endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 project(test)
@@ -52,6 +57,11 @@ endif()
 
 # Disable optimizations for low effort
 # set(BUILD_OPT 1)
+
+# Without BUILD_OPT, the artifact's Coyote skips the post-route phys_opt_design; the paper builds ran it
+if(NOT PAPER_EXACT)
+    set(ROUTE_PHYS_OPT_DIRECTIVE "Default")
+endif()
 
 # HLS clock uncertainty of the paper builds 
 set(HLS_CLOCK_UNCERTAINTY 18)

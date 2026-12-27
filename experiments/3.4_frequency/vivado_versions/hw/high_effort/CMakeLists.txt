@@ -24,8 +24,13 @@
 # SOFTWARE.
 ######################################################################################
 
+# Coyote: -DPAPER_EXACT=1 uses the paper's, other/freq-experiments at 33efd41f (scripts/setup_exact_coyote.sh);
+# the default is the artifact's coyote/ submodule
 cmake_minimum_required(VERSION 3.5)
-set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../paper_coyote/vivado_versions CACHE PATH "Coyote worktree at 33efd41f")
+set(PAPER_EXACT 0 CACHE BOOL "Build on the paper's Coyote (33efd41f)")
+if(PAPER_EXACT)
+    set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../paper_coyote/vivado_versions CACHE PATH "Coyote worktree at 33efd41f")
+endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 project(test)
@@ -52,6 +57,11 @@ endif()
 
 # Build with optimizations for timing closure
 set(BUILD_OPT 1)
+
+# The artifact's Coyote places with AggressiveExplore by default; the paper builds used Auto_1 (their logs)
+if(NOT PAPER_EXACT)
+    set(PLACE_DIRECTIVE "Auto_1")
+endif()
 
 # HLS clock uncertainty of the paper builds
 set(HLS_CLOCK_UNCERTAINTY 18)
