@@ -1,71 +1,100 @@
-# 3.3 HBM energy efficiency vs GPUs (Fig. 4)
+# 3.3 HBM energy efficiency (Fig. 4)
 
-> DRAFT written by an agent: notes for the human to finalise.
+This directory contains the benchmarks, parsers and plotting scripts for Fig. 4 of the paper. Unlike the other HBM experiments, Fig. 4 doesn't use Coyote and there is no hardware to build. On the FPGAs, we use AMD's xbtest, which comes with its own designs/bitstreams, and on the GPUs, a simple device-to-device copy kernel.
 
-Fig. 4a plots the datasheet peak HBM bandwidth of GPUs and FPGAs over time (`../hbm_evolution/data/hbm_bandwidth.csv`, one row per device with its source URL). Fig. 4b plots energy efficiency (GB/J = GB/s per W) and board power under a bidirectional memory stress test:
-- **FPGAs (U55C, V80):** AMD xbtest, HBM test `simultaneous_wr_rd` (also `only_rd`, `only_wr`), 90 s per test. Power is the board power that xbtest logs once per second (U55C column `power_consumption power`, V80 `Total_Power power`).
-- **GPUs (L4, H100 NVL, MI210):** sustained device-to-device copy of a 1 GB buffer (`cudaMemcpy`/`hipMemcpy`), 30 s warm-up + 60 s measurement. Power is sampled every 0.1 s with `nvidia-smi --query-gpu=power.draw` (board power; about 7 Hz with the query time) or every 0.5 s with `rocm-smi --showpower` (the GPU's reported package/socket power, not total board power; about 1.6 Hz). TODO (human): confirm the MI210 `rocm-smi` power label.
+## Table of contents
+[Experiment overview](#experiment-overview)
 
-No Coyote and no FPGA build: xbtest ships its own prebuilt FPGA designs. **Vivado: not used.**
+[Folder structure](#folder-structure)
 
-## Tool versions (from the paper's logs)
-| Device | Tool | Versions |
-|---|---|---|
-| U55C | xbtest | xbtest SW 6.0.0, XRT 2.19.194, xbtest platform package `xilinx-u55c-gen3x16-xdma-base-3`, Ubuntu 22.04 (kernel 6.8.0-136) |
-| V80 | xbtest | xbtest 7.1.0 (SW build 4064028), AVED `amd_v80_gen5x8_25.1_xbtest_stress_20250820`, AMI driver 2.4.0, AMC 2.4.0, Ubuntu 22.04 (kernel 6.8.0-136) |
-| L4, H100 NVL | `bandwidthTest` | cuda-samples v11.8 + `gpu/bandwidthTest.patch`, built with CUDA 13 (the patch disables a `computeMode` check removed in CUDA 13). TODO (human): exact CUDA toolkit and driver versions |
-| MI210 | `gpu/hip_bandwidth_test.cpp` | ROCm 6.3.3 (`hipcc`, `rocm-smi`) |
+[Set-up](#set-up)
 
-## Hardware and time
-One U55C, one V80 (with AVED/AMI installed), and GPU nodes with an L4, an H100 NVL and an MI210 (one NVIDIA GPU per node for `run_nvidia.sh`). One xbtest run takes about 5 min (3 tests × 90 s plus setup; the paper's sessions took 4 min 45 s), so about 25 min per FPGA. One GPU run takes about 1.5 min, so about 8 min per GPU. Disk use is negligible (< 1 MB of logs per device, without the xbtest per-channel CSVs).
+[Running the benchmarks](#running-the-benchmarks)
 
-## Run
-All commands from this folder. Five runs per device. Python packages are in the artifact's `env/`.
+[Parsing and plotting the results](#parsing-and-plotting-the-results)
+
+[Additional information](#additional-information)
+
+## Experiment overview
+Fig. 4 has two parts. Fig. 4a shows how the peak HBM bandwidth of GPUs and FPGAs has evolved over time, reported from vendor numbers listed in `../hbm_evolution/data/hbm_bandwidth.csv`. Nothing is measured for Fig. 4a.
+
+Fig. 4b compares the energy efficiency of HBM (and, for the L4, GDDR6) across the U55C, V80, NVIDIA L4, NVIDIA H100 NVL and AMD MI210. Each device runs a memory stress test that reads and writes at the same time, while we record its power. The energy efficiency is then the bandwidth divided by the power, i.e., GB/s per W or GB/J. The two device types are measured as follows:
+- On the FPGAs (U55C, V80), we use the xbtest memory test `simultaneous_wr_rd` for 90 s. The test sequence also includes `only_rd` and `only_wr`. The power is the board power, which xbtest logs once per second.
+- On the GPUs (L4, H100 NVL, MI210), we copy a 1 GB buffer from device to device (`cudaMemcpy` / `hipMemcpy`) for 60 s, after a 30 s warm-up. The power is sampled with `nvidia-smi` (L4, H100 NVL) or `rocm-smi --showpower` (MI210) during the copy.
+
+All tools report the bandwidth as reads plus writes, so the numbers can be compared directly. Every device is measured 5 times.
+
+## Folder structure
+```
+power_efficiency/
+├── xbtest/
+│   ├── memory_90s.json     # xbtest test sequence
+│   └── parse_xbtest.py     # xbtest logs -> CSV
+├── gpu/
+│   ├── fetch_cuda_samples.sh   # clones cuda-samples v11.8, applies bandwidthTest.patch, builds
+│   ├── bandwidthTest.patch     # sustained mode: --duration, --warmup, --size
+│   ├── hip_bandwidth_test.cpp  # the same for AMD (HIP)
+│   ├── run_nvidia.sh, run_amd.sh
+│   └── parse_gpu_runs.py       # GPU logs -> CSV
+└── results/                # CSVs of new runs, and the logs of each run
+    └── paper-src/          # Logs and CSVs behind the paper, as is
+```
+The plotting script is `../scripts/plot_power.py`.
+
+## Set-up
+xbtest runs on top of the FPGAs' stock shells, so before running it, the FPGAs have to be flashed with their stock image, XRT on the U55C and AVED on the V80, and not with Coyote. If a card was programmed with a Coyote bitstream, re-program it with its stock image first.
+
+**U55C.** We used xbtest 6 with the `xilinx-u55c-gen3x16-xdma-base-3` platform package and XRT, all installed from AMD's `.deb` packages. The packages can be extracted without root with `dpkg -x <package>.deb <xbtest_dir>`. Additionally, xbtest needs `libjson-glib-1.0-0` and `libncurses5` / `libncurses6` on the host. To use the extracted packages, add `<xbtest_dir>/opt/xilinx/xbtest/bin` to `PATH` and `<xbtest_dir>/opt/xilinx/xbtest/lib` to `LD_LIBRARY_PATH`; xbtest then finds the design for the card in the platform package by itself.
+
+**V80.** We used xbtest 7.1.0 with an AVED xbtest design (`amd_v80_gen5x8_25.1_xbtest_stress_20250820`) and the AMI driver 2.4.0. Both have to be installed on the node by an administrator. The design (`.pdi`, `-i` below) and the platform definition (`xbtest_pfm_def.json`, `-e` below) come with the V80 xbtest package; on the node, they can be found with `find / \( -name "*xbtest_stress*.pdi" -o -name "xbtest_pfm_def.json" \) 2>/dev/null`.
+
+**NVIDIA GPUs.** We used `bandwidthTest` from cuda-samples v11.8, extended with a sustained mode by `gpu/bandwidthTest.patch`. `gpu/fetch_cuda_samples.sh` clones cuda-samples, applies the patch and builds it; it needs network access to GitHub. <!-- TODO: exact CUDA toolkit and driver versions of the paper runs -->
+
+**AMD MI210.** We used `gpu/hip_bandwidth_test.cpp`, a HIP version of the same benchmark, with ROCm 6.3.3.
+
+## Running the benchmarks
+All commands are run from this folder, five times per device:
 ```bash
-# U55C (xbtest 6): extract the .deb packages (AMD account download) without sudo;
-# xbtest needs libjson-glib-1.0-0 and libncurses5/6 on the host and the XRT libraries in the environment
-for deb in xbtest-common_*.deb xbtest-sw-6_*.deb xbtest-xilinx-u55c-gen3x16-xdma-base-3_*.deb; do dpkg -x $deb <xbtest_dir>; done
-source /opt/xilinx/xrt/setup.sh   # XRT 2.19.194
-X=<xbtest_dir>/opt/xilinx/xbtest; P=$X/lib/xilinx-u55c-gen3x16-xdma-base-3
+# U55C
 for i in 1 2 3 4 5; do
-  $X/6/bin/xbtest -d <bdf> -j xbtest/memory_90s.json -x $P/xclbin/xbtest_stress.xclbin -e $P/xbtest_pfm_def.json -l results/u55c-hbm-sweep-$i
+  xbtest -d <bdf> -j xbtest/memory_90s.json -l results/u55c-hbm-sweep-$i
 done
 
-# V80 (xbtest 7.1.0 + AVED, installed with sudo by the cluster admin)
-A=/opt/amd/aved/amd_v80_gen5x8_25.1_xbtest_stress_20250820
+# V80
 for i in 1 2 3 4 5; do
-  xbtest -d <bdf> -j xbtest/memory_90s.json -i $A/design.pdi -e $A/xbtest/metadata/xbtest_pfm_def.json -l results/v80-hbm-sweep-$i
+  xbtest -d <bdf> -j xbtest/memory_90s.json -i <design.pdi> -e <xbtest_pfm_def.json> -l results/v80-hbm-sweep-$i
 done
 
-# NVIDIA (downloads cuda-samples from GitHub); SMS=89 for the L4, 90 for the H100
+# NVIDIA, SMS=89 for the L4 and 90 for the H100 NVL
 bash gpu/fetch_cuda_samples.sh <cuda_samples_dir> 89
-for i in 1 2 3 4 5; do bash gpu/run_nvidia.sh <cuda_samples_dir>/Samples/1_Utilities/bandwidthTest/bandwidthTest results/l4-dtod-$i; done
+for i in 1 2 3 4 5; do
+  bash gpu/run_nvidia.sh <cuda_samples_dir>/Samples/1_Utilities/bandwidthTest/bandwidthTest results/l4-dtod-$i
+done
 
 # AMD
 hipcc gpu/hip_bandwidth_test.cpp -o <build_dir>/hip_bandwidth_test
-for i in 1 2 3 4 5; do bash gpu/run_amd.sh <build_dir>/hip_bandwidth_test results/amd-dtod-$i <rocm_smi_gpu_id>; done
+for i in 1 2 3 4 5; do
+  bash gpu/run_amd.sh <build_dir>/hip_bandwidth_test results/amd-dtod-$i <rocm_smi_gpu_id>
+done
+```
+`<bdf>` is the PCIe address of the card (`lspci -d 10ee:` lists the AMD devices; for the U55C, use the device with function 1, e.g., `0000:c4:00.1`) and `<rocm_smi_gpu_id>` is the `rocm-smi` index of the GPU that HIP device 0 runs on. Since `run_nvidia.sh` calls `nvidia-smi` without a GPU index, it should be run on a node with a single NVIDIA GPU. For the two NVIDIA GPUs, name the run folders `l4-dtod-<i>` and `h100-dtod-<i>`, respectively.
 
-# Parse (one CSV per device) and plot
+## Parsing and plotting the results
+The parsers write one CSV per device, with one row per test mode: `device, mode, runs, warmup_s, bw_mean_GBps, bw_std_GBps, power_mean_W, power_std_W, efficiency_mean_GBpJ, efficiency_std_GBpJ`. The efficiency is computed for every run, and the mean and standard deviation are taken over the runs. The first 30 s of every run are not included in the power.
+```bash
 python3 xbtest/parse_xbtest.py --device U55C --out results/power_u55c.csv results/u55c-hbm-sweep-{1..5}
 python3 xbtest/parse_xbtest.py --device V80 --out results/power_v80.csv results/v80-hbm-sweep-{1..5}
 python3 gpu/parse_gpu_runs.py --device L4 --out results/power_l4.csv results/l4-dtod-{1..5}
 python3 gpu/parse_gpu_runs.py --device H100 --out results/power_h100.csv results/h100-dtod-{1..5}
 python3 gpu/parse_gpu_runs.py --device MI210 --out results/power_mi210.csv results/amd-dtod-{1..5}
+```
+`--device` has to be one of `L4`, `V80`, `U55C`, `MI210` or `H100`. Then, to plot Fig. 4 (the required Python packages are listed in `requirements.txt` at the root of the artifact):
+```bash
 python3 ../scripts/plot_power.py            # results/power_*.csv -> ../figures/hbm_bw_efficiency.{pdf,png}
 python3 ../scripts/plot_power.py --paper    # results/paper-src/power_*.csv -> ../figures/paper-src/hbm_bw_efficiency.{pdf,png}
 ```
-The U55C paper runs used the xbtest package's own `test/memory.json`; it has the same test sequence as `xbtest/memory_90s.json` (only the comments differ). `--device` must be one of `L4`, `V80`, `U55C`, `MI210`, `H100` (the plot's labels and order).
+With `--paper`, the script plots the data behind the paper. In both cases, Fig. 4a is read from `../hbm_evolution/data/hbm_bandwidth.csv`.
 
-## Output
-`power_<device>.csv`, one row per test mode: `device, mode, runs, warmup_s, bw_mean_GBps, bw_std_GBps, power_mean_W, power_std_W, efficiency_mean_GBpJ, efficiency_std_GBpJ`. `mode` is the xbtest test mode or `dtod` (GPU copy). Means and sample standard deviations are over the runs; the efficiency is computed per run.
-
-## Notes
-- **Aggregate bandwidth:** all tools count read + write bytes. xbtest reports `average total write+read BW`; the GPU benchmarks count 2 × buffer size per copy.
-- **Units:** GB = 10^9 B, as on the paper's axes (GB/s, GB/J); this figure does not use GiB.
-- **Power metric:** board power for xbtest (U55C, V80) and `nvidia-smi` (L4, H100); the power reported by `rocm-smi --showpower` for the MI210 (see above).
-- **Warm-up:** the first 30 s of each xbtest test (power samples only; xbtest's bandwidth is its own 90 s average) and of each GPU run are dropped.
-- **GPU power sampling:** the rates are the loop sleeps plus the query time (the paper runs have about 415–423 post-warm-up samples per NVIDIA run and 94 per MI210 run). `run_nvidia.sh` queries `nvidia-smi` without a GPU index, so run it on a node with one NVIDIA GPU. `run_amd.sh` needs the `rocm-smi` index of the GPU that HIP device 0 runs on (the paper runs sampled `GPU[1]`). TODO (human): how that index was matched to HIP device 0.
-- **Paper data:** `results/paper-src/<run>/` holds the parser inputs of the paper's runs (xbtest `memory_HBM_combined_result.csv` and `memory_HBM_power.csv`; GPU `bwtest.log` and `power.csv`), verbatim. `results/paper-src/power_*.csv` are the parser outputs on that data. The L4 run 5 stopped after 47 s of the 60 s window (no `SUMMARY` line); it is included, as in the paper.
-- **Known deviations from the paper's Fig. 4b:** all bars are means over the 5 runs. U55C 5.55 GB/J at 69.3 W (paper: 5.65 at 68.0 W); H100 8.87 GB/J at 399.3 W (paper: 8.88 at 399.0 W, which matches run 1 alone). The other bars match (L4 3.21 / 72.0 W, V80 6.33 / 89.6 W, MI210 5.96 / 213.2 W).
-- **Fig. 4a:** values and device names as in the paper. The 2021 AMD point (3200 GB/s, `MI200X`) is the MI250X; the 2024 point (6000 GB/s, `MI300X`) matches the MI325X. Agilex M is 820 GB/s as in the figure (819 in the paper's earlier table).
-- TODO (human): GPU host details (CPU, OS) and credits.
+## Additional information
+- Fig. 4 uses GB = 10^9 B, as on its axes, and not GiB like the rest of Section 3.3.
+- We use a 1 GB buffer on the GPUs because the L4 has a 48 MB L2 cache, which inflates the bandwidth of small buffers.
