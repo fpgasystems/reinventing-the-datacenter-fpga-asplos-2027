@@ -30,6 +30,8 @@ include(${CMAKE_SOURCE_DIR}/../../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 project(test)
 
+set(FDEV_NAME "v80")
+
 # Enable HBM with "block" implementation
 set(EN_MEM 1)
 set(HBM_IMPL "block")

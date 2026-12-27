@@ -33,6 +33,8 @@ find_package(CoyoteHW REQUIRED)
 project(test)
 message("*** HBM Read Benchmark — FPGA-driven stride sweep ***")
 
+set(FDEV_NAME "v80")
+
 # Clock frequencies (MHz)
 set(SCLK_F 200)
 set(ACLK_F 200)
