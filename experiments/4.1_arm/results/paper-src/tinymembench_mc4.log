@@ -1,0 +1,103 @@
+tinymembench v0.4.9 (simple benchmark for memory throughput and latency)
+
+==========================================================================
+== Memory bandwidth tests                                               ==
+==                                                                      ==
+== Note 1: 1MB = 1000000 bytes                                          ==
+== Note 2: Results for 'copy' tests show how many bytes can be          ==
+==         copied per second (adding together read and writen           ==
+==         bytes would have provided twice higher numbers)              ==
+== Note 3: 2-pass copy means that we are using a small temporary buffer ==
+==         to first fetch data into it, and only then write it to the   ==
+==         destination (source -> L1 cache, L1 cache -> destination)    ==
+== Note 4: If sample standard deviation exceeds 0.1%, it is shown in    ==
+==         brackets                                                     ==
+==========================================================================
+
+ C copy backwards                                     :   4723.1 MB/s
+ C copy backwards (32 byte blocks)                    :   4803.6 MB/s
+ C copy backwards (64 byte blocks)                    :   4849.3 MB/s
+ C copy                                               :   5512.6 MB/s
+ C copy prefetched (32 bytes step)                    :   5547.7 MB/s
+ C copy prefetched (64 bytes step)                    :   5557.2 MB/s
+ C 2-pass copy                                        :   3652.4 MB/s (0.6%)
+ C 2-pass copy prefetched (32 bytes step)             :   3770.6 MB/s (0.2%)
+ C 2-pass copy prefetched (64 bytes step)             :   3805.9 MB/s (0.3%)
+ C fill                                               :   8051.5 MB/s
+ C fill (shuffle within 16 byte blocks)               :   8075.0 MB/s
+ C fill (shuffle within 32 byte blocks)               :   8084.5 MB/s
+ C fill (shuffle within 64 byte blocks)               :   8089.2 MB/s
+ ---
+ standard memcpy                                      :   5482.1 MB/s
+ standard memset                                      :   8052.5 MB/s
+ ---
+ NEON LDP/STP copy                                    :   5498.5 MB/s
+ NEON LDP/STP copy pldl2strm (32 bytes step)          :   3892.4 MB/s
+ NEON LDP/STP copy pldl2strm (64 bytes step)          :   3894.7 MB/s
+ NEON LDP/STP copy pldl1keep (32 bytes step)          :   5686.6 MB/s
+ NEON LDP/STP copy pldl1keep (64 bytes step)          :   5746.2 MB/s
+ NEON LD1/ST1 copy                                    :   5509.2 MB/s
+ NEON STP fill                                        :   8054.9 MB/s
+ NEON STNP fill                                       :   8083.4 MB/s (0.2%)
+ ARM LDP/STP copy                                     :   5498.5 MB/s
+ ARM STP fill                                         :   8050.3 MB/s
+ ARM STNP fill                                        :   8075.4 MB/s (0.2%)
+
+==========================================================================
+== Memory latency test                                                  ==
+==                                                                      ==
+== Average time is measured for random memory accesses in the buffers   ==
+== of different sizes. The larger is the buffer, the more significant   ==
+== are relative contributions of TLB, L1/L2 cache misses and SDRAM      ==
+== accesses. For extremely large buffer sizes we are expecting to see   ==
+== page table walk with several requests to SDRAM for almost every      ==
+== memory access (though 64MiB is not nearly large enough to experience ==
+== this effect to its fullest).                                         ==
+==                                                                      ==
+== Note 1: All the numbers are representing extra time, which needs to  ==
+==         be added to L1 cache latency. The cycle timings for L1 cache ==
+==         latency can be usually found in the processor documentation. ==
+== Note 2: Dual random read means that we are simultaneously performing ==
+==         two independent memory accesses at a time. In the case if    ==
+==         the memory subsystem can't handle multiple outstanding       ==
+==         requests, dual random read has the same timings as two       ==
+==         single reads performed one after another.                    ==
+==========================================================================
+
+block size : single random read / dual random read, [MADV_NOHUGEPAGE]
+      1024 :    0.0 ns          /     0.0 ns
+      2048 :    0.0 ns          /     0.0 ns
+      4096 :    0.0 ns          /     0.0 ns
+      8192 :    0.0 ns          /     0.0 ns
+     16384 :    0.0 ns          /     0.0 ns
+     32768 :    0.0 ns          /     0.0 ns
+     65536 :    5.6 ns          /     8.7 ns
+    131072 :    8.5 ns          /    11.6 ns
+    262144 :   12.4 ns          /    15.9 ns
+    524288 :   14.4 ns          /    18.5 ns
+   1048576 :   21.9 ns          /    31.8 ns
+   2097152 :  108.4 ns          /   162.9 ns
+   4194304 :  153.2 ns          /   204.2 ns
+   8388608 :  183.8 ns          /   230.2 ns
+  16777216 :  198.9 ns          /   244.0 ns
+  33554432 :  206.9 ns          /   251.5 ns
+  67108864 :  219.3 ns          /   269.6 ns
+
+block size : single random read / dual random read, [MADV_HUGEPAGE]
+      1024 :    0.0 ns          /     0.0 ns
+      2048 :    0.0 ns          /     0.0 ns
+      4096 :    0.0 ns          /     0.0 ns
+      8192 :    0.0 ns          /     0.0 ns
+     16384 :    0.0 ns          /     0.0 ns
+     32768 :    0.0 ns          /     0.0 ns
+     65536 :    5.6 ns          /     8.7 ns
+    131072 :    8.4 ns          /    11.6 ns
+    262144 :    9.8 ns          /    12.6 ns
+    524288 :   10.5 ns          /    13.0 ns
+   1048576 :   17.2 ns          /    24.8 ns
+   2097152 :  104.0 ns          /   156.7 ns
+   4194304 :  148.2 ns          /   196.9 ns
+   8388608 :  169.6 ns          /   210.0 ns
+  16777216 :  180.0 ns          /   214.9 ns
+  33554432 :  185.5 ns          /   217.4 ns
+  67108864 :  190.1 ns          /   220.9 ns

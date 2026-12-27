@@ -1,0 +1,28 @@
+From dc8dd95d82b518579bd1b52d4cc672d3c266999a Mon Sep 17 00:00:00 2001
+From: artifact <artifact@localhost>
+Date: Sat, 26 Dec 2026 02:16:10 +0000
+Subject: [PATCH 5/6] fix(build): write the Arm Linux XSA with its hardware
+ handoff
+
+Vivado 2025.2 writes the XSA of the unsynthesized static block design
+without the hardware handoff ("Failed to write hardware handoff data"),
+and PetaLinux 2025.2 then rejects it ("not valid Hardware Handoff
+File"). With the block design open, the XSA is complete.
+
+Assisted-by: Claude Code
+---
+ scripts/linux/write_xsa.tcl | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/scripts/linux/write_xsa.tcl b/scripts/linux/write_xsa.tcl
+index d3509a0b..9e4f48da 100644
+--- a/scripts/linux/write_xsa.tcl
++++ b/scripts/linux/write_xsa.tcl
+@@ -36,4 +36,7 @@ cr_bd_design_static ""
+ add_files -norecurse [make_wrapper -files [get_files design_static.bd] -top]
+ set_property top design_static_wrapper [current_fileset]
+ generate_target all [get_files design_static.bd]
++# Without the block design open, Vivado 2025.2 writes the XSA without its hardware handoff, which PetaLinux needs
++open_bd_design [get_files design_static.bd]
++update_compile_order -fileset sources_1
+ write_hw_platform -fixed -force [lindex $argv 1]

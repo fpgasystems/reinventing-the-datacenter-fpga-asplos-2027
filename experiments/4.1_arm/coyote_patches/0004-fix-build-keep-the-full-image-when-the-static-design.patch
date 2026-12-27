@@ -1,0 +1,43 @@
+From 60d87b8366e7f6a6e15d22035cdc76a72576a70a Mon Sep 17 00:00:00 2001
+From: artifact <artifact@localhost>
+Date: Sat, 26 Dec 2026 02:16:10 +0000
+Subject: [PATCH 4/6] fix(build): keep the full image when the static design
+ cannot be locked
+
+Without a shell pblock (EN_SHELL_PBLOCK=0, as on the VCK5000), the placer
+may put static and shell cells into one site; update_design -black_box
+then fails, and the build stopped although shell_routed.dcp, from which
+bitgen writes the full image, was complete. The static checkpoint for
+later shell builds is now skipped with an error message instead.
+
+Assisted-by: Claude Code
+---
+ scripts/impl/pnr_shell.tcl.in | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/scripts/impl/pnr_shell.tcl.in b/scripts/impl/pnr_shell.tcl.in
+index 22686965..933a6d4c 100644
+--- a/scripts/impl/pnr_shell.tcl.in
++++ b/scripts/impl/pnr_shell.tcl.in
+@@ -134,10 +134,17 @@ report_drc -ruledeck bitstream_checks -name cyt_top -file "$rprt_dir/shell_drc_b
+ # LOCK & SUBDIVIDE DESIGN
+ ########################################################################################################
+ if {$cfg(build_static) eq 1} {
+-    update_design -cell inst_shell -black_box
+-    lock_design -level routing
+-    write_checkpoint -force "$dcp_dir/static_routed_locked.dcp"
+-    puts "[color $clr_flow "** Locked static design"]"
++    # The static checkpoint for later shell builds. Without a shell pblock, the placer may put static and shell cells into one site, and
++    # then the static design cannot be locked; the full image (shell_routed.dcp) does not need it
++    if {[catch {
++        update_design -cell inst_shell -black_box
++        lock_design -level routing
++        write_checkpoint -force "$dcp_dir/static_routed_locked.dcp"
++    } err]} {
++        puts "[color $clr_error "** Static design not locked, no static checkpoint for shell builds: $err"]"
++    } else {
++        puts "[color $clr_flow "** Locked static design"]"
++    }
+     puts "[color $clr_flow "**"]"
+ } else {
+     puts "[color $clr_flow "** Shell compiled"]"

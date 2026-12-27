@@ -1,0 +1,58 @@
+root@opendpu:~# multiload -n 5 -t 2  -m 512M -l memcpy-libc -v
+nr_threads = 2
+page_size = 4096 bytes
+total_memory = 536870912 (512.0 MiB)
+stride = 256
+tlb_locality = 262144
+chase = simple
+memload = memcpy-libc
+run_test_type = RUN_BANDWIDTH
+main: sample_no=0
+main: sample_no=1  main: threads=2, Total(MiB/s)=11351.0, PerThread=5676
+main: sample_no=2  main: threads=2, Total(MiB/s)=11313.0, PerThread=5656
+main: sample_no=3  main: threads=2, Total(MiB/s)=11366.0, PerThread=5683
+main: sample_no=4  main: threads=2, Total(MiB/s)=11368.0, PerThread=5684
+main: sample_no=5  main: threads=2, Total(MiB/s)=11368.0, PerThread=5684
+LdAvgMibs=11353.200000, LdMaxMibs=11368.000000, LdMinMibs=11313.000000, LdDevMibs=0.005
+Samples , Byte/thd      , ChaseThds     , ChaseNS       , ChaseMibs     , ChDeviate     , LoadThds      , LdMaxMibs      , LdAvgMibs     , LdDeviate     , ChaseArg      , MemLdArg
+5       , 536870912     , 0             , 0.000         , 0             , 0.000         , 2             , 11368          , 11353         , 0.005         , --------      , memcpy-libc
+
+
+
+root@opendpu:~# multiload -n 5 -t 2  -m 512M -l memset-libc -v
+nr_threads = 2
+page_size = 4096 bytes
+total_memory = 536870912 (512.0 MiB)
+stride = 256
+tlb_locality = 262144
+chase = simple
+memload = memset-libc
+run_test_type = RUN_BANDWIDTH
+main: sample_no=0
+main: sample_no=1  main: threads=2, Total(MiB/s)=8292.0, PerThread=4146
+main: sample_no=2  main: threads=2, Total(MiB/s)=8292.0, PerThread=4146
+main: sample_no=3  main: threads=2, Total(MiB/s)=8291.0, PerThread=4146
+main: sample_no=4  main: threads=2, Total(MiB/s)=8290.0, PerThread=4145
+main: sample_no=5  main: threads=2, Total(MiB/s)=8291.0, PerThread=4146
+LdAvgMibs=8291.200000, LdMaxMibs=8292.000000, LdMinMibs=8290.000000, LdDevMibs=0.000
+Samples , Byte/thd      , ChaseThds     , ChaseNS       , ChaseMibs     , ChDeviate     , LoadThds      , LdMaxMibs      , LdAvgMibs     , LdDeviate     , ChaseArg      , MemLdArg
+5       , 536870912     , 0             , 0.000         , 0             , 0.000         , 2             , 8292           , 8291          , 0.000         , --------      , memset-libc
+
+
+
+root@opendpu:~# multichase  -m 512M -v
+nr_mixer_indices = 32
+base_object_size = 8
+nr_threads = 1
+page_size = 4096 bytes
+total_memory = 536870912 (512.0 MiB)
+stride = 256
+tlb_locality = 262144
+chase = simple
+samples (one column per thread, one row per sample):
+  175.2  avg=175.2
+  175.3  avg=175.3
+  175.2  avg=175.2
+  175.2  avg=175.2
+  175.3  avg=175.3
+ 175.2
