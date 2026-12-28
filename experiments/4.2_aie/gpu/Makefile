@@ -1,5 +1,7 @@
-NVCC  ?= /usr/local/cuda-13.2/bin/nvcc
-FLAGS ?= -O3 -std=c++17 -arch=sm_110
+# SM: compute capability of the GPU, 110 = Jetson Thor (e.g. 89 for an L4, 86 for an RTX 3090)
+NVCC  ?= nvcc
+SM    ?= 110
+FLAGS ?= -O3 -std=c++17 -arch=sm_$(SM)
 
 all: int_gemm lt_gemm
 
@@ -10,6 +12,6 @@ lt_gemm: lt_gemm.cu e2e.h
 	$(NVCC) $(FLAGS) $< -lcublasLt -o $@
 
 clean:
-	rm -f int_gemm lt_gemm i32gemm
+	rm -f int_gemm lt_gemm
 
 .PHONY: all clean

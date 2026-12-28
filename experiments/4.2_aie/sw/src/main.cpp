@@ -1,5 +1,6 @@
 // GEMM on the AI Engine: C = A * B with 1200 x 1200 matrices, fed from the card memory by the vFPGA in ../hw. Every element of C is compared with
-// a reference, which the CPU computes in the exact arithmetic of the AI Engine kernels. The graph has to run already (arm/aie_run).
+// a reference, which the CPU computes in the exact arithmetic of the AI Engine kernels. The graph is in the device image and runs once the card
+// is programmed.
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -13,7 +14,7 @@
 
 #include <coyote/cThread.hpp>
 
-#include "gemm_fmt.h"       // Number format, aie/gemm/<format>
+#include "gemm_fmt.h"       // Number format, gemm/<format>/aie
 #undef GEMM_M               // fp8 sets it too (gemm_fp8_cfg.h); gemm_layout.h has the general one
 #include "gemm_layout.h"    // Matrices <-> streams of the chains
 

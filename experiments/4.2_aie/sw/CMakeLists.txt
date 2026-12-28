@@ -23,7 +23,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 ######################################################################################
-# Host program of the GEMM, one executable per number format (../aie/gemm)
+# Host program of the GEMM, one executable per number format (../gemm/<format>)
 cmake_minimum_required(VERSION 3.16)
 project(gemm)
 
@@ -31,7 +31,6 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../4.1_arm/paper_coyote CACHE PATH "Coyote worktree of ../../4.1_arm/scripts/setup_exact_coyote.sh")
 include(${CMAKE_CURRENT_LIST_DIR}/../../../common/cmake/artifact.cmake)
 add_subdirectory(${CYT_DIR}/sw ${CMAKE_BINARY_DIR}/coyote)
 

@@ -1,0 +1,4 @@
+device,format,m,n,k,time_median_ms
+Jetson Thor,int32,1200,1200,1200,3.5859
+Jetson Thor,bf16,1200,1200,1200,0.0933
+Jetson Thor,fp8,1200,1200,1200,0.0603

@@ -23,44 +23,48 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 ######################################################################################
-# The GEMM of 4.2_aie: one vFPGA with 8 card streams and 8 AI Engine streams in each direction (src/), and the graph of one number
-# format (../gemm/<GEMM_FORMAT>/aie), which Coyote places on the AI Engine and which starts with the card. Coyote: d0a12c5d with
-# ../../4.1_arm/coyote_patches (../../4.1_arm/scripts/setup_exact_coyote.sh)
-cmake_minimum_required(VERSION 3.16)
-set(CYT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../4.1_arm/paper_coyote CACHE PATH "Coyote worktree of ../../4.1_arm/scripts/setup_exact_coyote.sh")
-include(${CMAKE_CURRENT_LIST_DIR}/../../../common/cmake/artifact.cmake)
 
-# The VCK5000 only has the static flow
-set(FDEV_NAME "vck5000" CACHE STRING "FPGA device")
-set(BUILD_STATIC 1 CACHE STRING "Static flow")
-set(BUILD_SHELL 0 CACHE STRING "Shell flow")
-set(EN_SHELL_PBLOCK 0 CACHE STRING "Shell floorplan")
+# Number format of the GEMM, i.e., the graph of ../gemm/<GEMM_FORMAT>/aie
 set(GEMM_FORMAT "" CACHE STRING "Number format of the GEMM: bf16, i8, i16, i32 or fp8")
+
+# CMake configuration
+cmake_minimum_required(VERSION 3.16)
+include(${CMAKE_SOURCE_DIR}/../../../common/cmake/artifact.cmake)
 find_package(CoyoteHW REQUIRED)
 
-project(gemm)
+project(test)
 message("*** GEMM ${GEMM_FORMAT} on the AI Engine [Hardware] ***")
 
-if(NOT FDEV_NAME STREQUAL "vck5000")
-    message(FATAL_ERROR "FDEV_NAME must be vck5000")
-endif()
 if(NOT GEMM_FORMAT MATCHES "^(bf16|i8|i16|i32|fp8)$")
     message(FATAL_ERROR "GEMM_FORMAT must be bf16, i8, i16, i32 or fp8")
 endif()
 
-# The host streams are only needed to migrate the buffers to the card
+# VCK5000 only; the AI Engine is part of the static layer, so EN_AIE needs the static flow
+if(NOT FDEV_NAME STREQUAL "vck5000")
+    message(FATAL_ERROR "FDEV_NAME must be vck5000")
+endif()
+set(BUILD_STATIC 1)
+set(BUILD_SHELL 0)
+set(EN_SHELL_PBLOCK 0)
+
+# The software converts cycles with a fixed 4 ns period (CLOCK_PERIOD_NS)
+set(ACLK_F 250)
+
+# One vFPGA with 8 card streams and 8 AI Engine streams per direction; the host streams are only needed to migrate the buffers to the card
+set(N_REGIONS 1)
 set(EN_STRM 1)
 set(EN_MEM 1)
 set(N_CARD_AXI 8)
 set(EN_AIE 1)
 set(N_AIE_AXI 8)
-set(N_REGIONS 1)
 
+# Confirm that the selected options are allowed
 validation_checks_hw()
 
-# One app of two folders: the vFPGA (src) and the graph (../gemm/<format>/aie/graph.h)
+# One vFPGA from two folders: the PL part (src) and the graph (../gemm/<format>/aie/graph.h)
 load_apps (
     VFPGA_C0_0 "src ../gemm/${GEMM_FORMAT}"
 )
 
+# Create the hardware project
 create_hw()

@@ -215,7 +215,7 @@ static Stats measure(Problem& P, const cublasLtMatmulAlgo_t* a) {
   return s;
 }
 
-static void bench(const char* which, int M,int N,int K) {
+static int bench(const char* which, int M,int N,int K) {
   bool fp8 = !strcmp(which,"fp8"), i8 = !strcmp(which,"int8");
   Problem P{}; P.name = fp8 ? "FP8 (e4m3)" : i8 ? "INT8" : "BF16";
   P.ab = fp8 ? CUDA_R_8F_E4M3 : i8 ? CUDA_R_8I : CUDA_R_16BF;
@@ -258,7 +258,7 @@ static void bench(const char* which, int M,int N,int K) {
   int nHeur=0,nChecked=0; auto cands=collect(P,nHeur,nChecked);
   VP("search: %d heuristic algos, %d enumerated configs checked, %zu unique valid candidates\n",
          nHeur,nChecked,cands.size());
-  if(cands.empty()){ printf("no valid algorithm\n"); return; }
+  if(cands.empty()){ printf("%s GEMM: no valid algorithm\n",P.name); return 1; }
 
   // Thor's GPU governor (nvhost_podgov) ramps clocks up from idle: keep the GPU busy ~1.5 s first,
   // otherwise the screening below runs at low clock and can rank candidates wrongly.
@@ -279,21 +279,32 @@ static void bench(const char* which, int M,int N,int K) {
   for(int i=0;i<std::min(5,top);i++)
     VP("  %d. %.4f ms  %6.1f %s  [%s] %s\n",i+1,ok[i].ms,ops/(ok[i].ms*1e-3)/1e12,unit,ok[i].src.c_str(),cfgStr(ok[i].cfg).c_str());
 
-  // correctness of the tuned kernel: sampled entries vs FP64 CPU reference on the quantized inputs
-  // (INT8 must match exactly: |sum| <= K*128*128 fits in int32 and in a double's mantissa)
-  LK(P.run(&ok[0].algo)); CK(cudaDeviceSynchronize());
-  std::vector<uint8_t> hD((size_t)M*N*db); CK(cudaMemcpy(hD.data(),P.D,hD.size(),cudaMemcpyDeviceToHost));
+  // correctness: sampled entries vs FP64 CPU reference on the quantized inputs (INT8 must match exactly: |sum| <= K*128*128
+  // fits in int32 and in a double's mantissa). The fastest kernel that passes is used; the samples are the same for every kernel.
+  std::vector<std::pair<int,int>> samples(4096); for(auto& mn:samples){ mn.first=rng()%M; mn.second=rng()%N; }
+  std::vector<double> refs(samples.size());
+  for(size_t s=0;s<samples.size();s++){ double ref=0; int m=samples[s].first, n=samples[s].second;
+    for(int k=0;k<K;k++) ref+=(double)hA[(size_t)m*K+k]*hB[(size_t)n*K+k];
+    refs[s]=ref; }
+  std::vector<uint8_t> hD((size_t)M*N*db);
   auto outAt=[&](size_t i)->double{
     if(i8){ int32_t x; memcpy(&x,&hD[4*i],4); return x; }
     __nv_bfloat16 x; memcpy(&x,&hD[2*i],2); return __bfloat162float(x); };
-  double maxErr=0,maxRef=0; int bad=0;
-  for(int s=0;s<4096;s++){ int m=rng()%M, n=rng()%N; double ref=0;
-    for(int k=0;k<K;k++) ref+=(double)hA[(size_t)m*K+k]*hB[(size_t)n*K+k];
-    double got=outAt((size_t)n*M+m), err=fabs(got-ref);
-    maxErr=std::max(maxErr,err); maxRef=std::max(maxRef,fabs(ref));
-    if(i8 ? err!=0 : err > 1e-2*fabs(ref)+2e-2) bad++; }
-  if(g_verbose || bad) printf("check: 4096 sampled outputs, max |err| %.3g (max |ref| %.3g), %d out of tolerance -> %s\n",
-         maxErr,maxRef,bad,bad?"FAIL":"PASS");
+  int w=-1;
+  for(int c=0;c<(int)ok.size() && w<0;c++){
+    CK(cudaMemset(P.D,0,hD.size()));                       // judge each candidate on its own output
+    LK(P.run(&ok[c].algo)); CK(cudaDeviceSynchronize());
+    CK(cudaMemcpy(hD.data(),P.D,hD.size(),cudaMemcpyDeviceToHost));
+    double maxErr=0,maxRef=0; int bad=0;
+    for(size_t s=0;s<samples.size();s++){
+      double ref=refs[s], got=outAt((size_t)samples[s].second*M+samples[s].first), err=fabs(got-ref);
+      maxErr=std::max(maxErr,err); maxRef=std::max(maxRef,fabs(ref));
+      if(i8 ? err!=0 : err > 1e-2*fabs(ref)+2e-2) bad++; }
+    if(g_verbose || bad) printf("check of candidate %d: 4096 sampled outputs, max |err| %.3g (max |ref| %.3g), %d out of tolerance -> %s\n",
+           c+1,maxErr,maxRef,bad,bad?"FAIL":"PASS");
+    if(!bad) w=c;
+  }
+  if(w<0){ printf("%s GEMM: no kernel passes the accuracy check\n",P.name); return 1; }
 
   // default (untuned) = heuristic #0; tuned = search winner
   const Cand* def=nullptr; for(auto& c:cands) if(c.src=="heuristic#0") def=&c;
@@ -310,22 +321,24 @@ static void bench(const char* which, int M,int N,int K) {
   };
   if(g_verbose){
     Stats sd{}; if(def) sd=report("DEFAULT (heuristic #0):",*def);
-    Stats st=report("TUNED   (search winner):",ok[0]);
+    Stats st=report("TUNED   (search winner):",ok[w]);
     if(def) printf("tuning speedup (throughput): %.2fx\n",sd.thr_ms/st.thr_ms);
   }
   // END-TO-END with the tuned kernel; reference output = the checked result above (hD)
   auto r=e2e_measure([&](cudaStream_t strm, void* a, void* b, void* d){
                  void *oa=P.A,*ob=P.B,*od=P.D; P.A=a; P.B=b; P.D=d;
-                 cublasStatus_t st=P.run(&ok[0].algo,strm); P.A=oa; P.B=ob; P.D=od; return st==CUBLAS_STATUS_SUCCESS; },
+                 cublasStatus_t st=P.run(&ok[w].algo,strm); P.A=oa; P.B=ob; P.D=od; return st==CUBLAS_STATUS_SUCCESS; },
              rawA.data(),rawA.size(), rawB.data(),rawB.size(), hD.size(), hD.data());
   if(g_verbose) e2e_print_all(r,ops,unit,1e12,rawA.size()+rawB.size(),hD.size());
   int k=e2e_final_kind(r);
-  if(!r[k].correct) printf("%s GEMM: end-to-end output mismatch\n",P.name);
+  int rc=0;
+  if(!r[k].correct){ printf("%s GEMM: end-to-end output mismatch\n",P.name); rc=1; }
   else printf("%-5s GEMM %dx%dx%d: %.4f ms end-to-end  (%.1f %s)\n",fp8?"FP8":i8?"INT8":"BF16",M,N,K,r[k].med,ops/(r[k].med*1e-3)/1e12,unit);
 
   cudaFree(P.A); cudaFree(P.B); cudaFree(P.D); cudaFree(P.ws);
   cublasLtMatrixLayoutDestroy(P.la); cublasLtMatrixLayoutDestroy(P.lb); cublasLtMatrixLayoutDestroy(P.ld);
   cublasLtMatmulDescDestroy(P.op); cublasLtDestroy(P.lt);
+  return rc;
 }
 
 int main(int argc,char**argv){
@@ -341,8 +354,11 @@ int main(int argc,char**argv){
   bool all=!strcmp(which,"all");
   if(!all && strcmp(which,"bf16") && strcmp(which,"fp8") && strcmp(which,"int8")){
     fprintf(stderr,"usage: %s [-v] [bf16|fp8|int8|all] [M [N K]]\n",argv[0]); return 2; }
-  if(all||!strcmp(which,"bf16")) bench("bf16",M,N,K);
-  if(all||!strcmp(which,"fp8"))  bench("fp8",M,N,K);
-  if(all||!strcmp(which,"int8")) bench("int8",M,N,K);
-  return 0;
+  int rc=0;
+  if(all||!strcmp(which,"bf16")) rc|=bench("bf16",M,N,K);
+  // FP8 tensor cores need sm_89 or newer (e.g. not on an RTX 3090)
+  if((all||!strcmp(which,"fp8")) && p.major*10+p.minor<89) printf("FP8   GEMM: skipped, needs sm_89 or newer (this GPU is sm_%d%d)\n",p.major,p.minor);
+  else if(all||!strcmp(which,"fp8"))  rc|=bench("fp8",M,N,K);
+  if(all||!strcmp(which,"int8")) rc|=bench("int8",M,N,K);
+  return rc;
 }

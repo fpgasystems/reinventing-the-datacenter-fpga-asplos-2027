@@ -1,4 +1,4 @@
-/results/*.log
-/results/*.csv
-/hw/builds/
-/builds/
+/gpu/int_gemm
+/gpu/lt_gemm
+/results/**/*.log
+/hw/build_hw_*/

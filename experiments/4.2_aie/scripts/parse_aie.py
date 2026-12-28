@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 ######################################################################################
 # MIT Licence
 # Copyright (c) 2026, Systems Group, ETH Zurich
@@ -22,109 +23,110 @@
 # SOFTWARE.
 ######################################################################################
 
-"""Table 8 of the paper (AI Engine vs Jetson Thor), with all GEMM formats, and the details of the AI Engine runs.
 
-Reads results/gemm_coyote.log, as scripts/run_aie.sh writes it, and results/gemm_thor.log (gpu/run_all.sh; from
-results/paper-src/ if results/ has none). Throughput = 2 * N^3 operations / time of one GEMM: on the AI Engine the single GEMM of
-the host program (first request until the last result is in the card memory), on the Thor one GEMM call (gpu/e2e.h).
-Speed-up = AI Engine / Thor, as in the paper.
+"""Table 8: GEMM throughput of the AI Engine (VCK5000) and the Jetson Thor's GPU, per number format.
 
-    python3 scripts/parse_aie.py           # results/ (a run)    -> results/{table8,gemm}.csv
+    python3 scripts/parse_aie.py            # results/*.log -> results/gemm_{aie,thor}.csv, then Table 8
+    python3 scripts/parse_aie.py --paper    # Table 8 from results/paper-src/*.csv
+
+The logs of the host program, one per format (gemm_<format>.log), become gemm_aie.csv: per format the single GEMM
+(mean, min and max over the runs) and the GEMMs back to back (mean), with the card memory traffic and the result check.
+The log of the GPU benchmarks (gemm_thor.log) becomes gemm_thor.csv: the median end-to-end time of one GEMM per format.
+A device without a CSV in results/ is taken from results/paper-src/. Throughput = 2 * M * N * K / the time of one GEMM; on
+the AI Engine, the mean single GEMM. Speed-up = AI Engine / Thor. --device names the GPU of gemm_thor.log, if it is not the Jetson Thor.
 """
 
 import argparse
-import csv
+import glob
 import os
 import re
+import sys
 
-EXP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PAPER_DIR = os.path.join(EXP_DIR, "results", "paper-src")
-# Row order of Table 8; the paper has INT32 (and FP32 pattern matching, which is not part of this artifact)
-FORMATS = [("i32", "int32", "INT32", "TOP/s"), ("i16", "int16", "INT16", "TOP/s"), ("i8", "int8", "INT8", "TOP/s"),
-           ("bf16", "bf16", "BF16", "TFLOP/s"), ("fp8", "fp8", "FP8", "TFLOP/s")]
+import pandas as pd
 
+EXP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+PAPER_DIR = os.path.join(EXP_DIR, 'results', 'paper-src')
+sys.path.insert(0, os.path.join(EXP_DIR, '..', '..', 'common', 'python'))
+import units  # noqa: E402
 
-def gemm_coyote(text):
-    """format -> {n, single: (mean, min, max, rd, wr), b2b: (mean, rd, wr), check}"""
-    runs = {}
-    for block in re.split(r"^(?=GEMM \w+:)", text, flags=re.M)[1:]:
-        fmt, n = re.match(r"GEMM (\w+): \[(\d+) x", block).groups()
-        s = re.search(r"^Single GEMM\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)", block, re.M)
-        b = re.search(r"^\d+ GEMMs back to back\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)", block, re.M)
-        runs[fmt] = {"n": int(n), "single": tuple(map(float, s.groups())) if s else None,
-                     "b2b": tuple(map(float, b.groups())) if b else None,
-                     "check": "PASSED" if re.search(r"^PASSED", block, re.M) else "FAILED"}
-    return runs
+# Formats in the order of the table, with the names the host program and the GPU benchmarks print
+FORMATS = {'int32': ('i32', 'INT32', 'TOP/s'), 'int16': ('i16', 'INT16', 'TOP/s'), 'int8': ('i8', 'INT8', 'TOP/s'),
+           'bf16': ('bf16', 'BF16', 'TFLOP/s'), 'fp8': ('fp8', 'FP8', 'TFLOP/s')}
 
-
-def gemm_thor(text):
-    """format -> (n, ms)"""
-    return {fmt.lower(): (int(n), float(ms)) for fmt, n, ms in
-            re.findall(r"^(\w+)\s+GEMM (\d+)x\d+x\d+: ([\d.]+) ms end-to-end", text, re.M)}
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument('--paper', action='store_true', help='print the table from results/paper-src/ (no logs are read)')
+parser.add_argument('--logs', default=os.path.join(EXP_DIR, 'results'), help='folder of the logs and CSVs (default: results/)')
+parser.add_argument('--device', default='Jetson Thor', help='GPU of gemm_thor.log (default: Jetson Thor)')
+args = parser.parse_args()
 
 
-def read(src, name, fallback=False):
-    for d in (src, PAPER_DIR) if fallback else (src,):
-        path = os.path.join(d, name)
-        if os.path.exists(path):
-            with open(path) as f:
-                return path, f.read()
-    return None, ""
+def parse_aie(path):
+    with open(path) as f:
+        text = f.read()
+    fmt, m, k, n, chains = re.search(r'GEMM (\w+): \[(\d+) x (\d+)\] \* \[\d+ x (\d+)\], (\d+) chains', text).groups()
+    fmt = next(f for f, (name, _, _) in FORMATS.items() if name == fmt)
+    single = re.search(r'^Single GEMM\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)', text, re.M)
+    b2b = re.search(r'^(\d+) GEMMs back to back\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)', text, re.M)
+    config = {'device': 'VCK5000', 'format': fmt, 'm': int(m), 'n': int(n), 'k': int(k), 'chains': int(chains)}
+    check = 'PASSED' if re.search(r'^PASSED$', text, re.M) else 'FAILED'
+    return [
+        {**config, 'mode': 'single', 'gemms': len(re.findall(r'^Run\s+\d+:', text, re.M)),
+         'time_mean_ms': float(single.group(1)), 'time_min_ms': float(single.group(2)), 'time_max_ms': float(single.group(3)),
+         'card_rd_GBps': float(single.group(4)), 'card_wr_GBps': float(single.group(5)), 'check': check},
+        {**config, 'mode': 'back_to_back', 'gemms': int(b2b.group(1)), 'time_mean_ms': float(b2b.group(2)),
+         'card_rd_GBps': float(b2b.group(3)), 'card_wr_GBps': float(b2b.group(4)), 'check': check},
+    ]
 
 
-def rate(n, ms):
-    return 2 * n**3 / (ms * 1e-3) / 1e12
+def parse_thor(path):
+    with open(path) as f:
+        text = f.read()
+    return [{'device': args.device, 'format': next(f for f, (_, name, _) in FORMATS.items() if name == fmt),
+             'm': int(m), 'n': int(n), 'k': int(k), 'time_median_ms': float(ms)}
+            for fmt, m, n, k, ms in re.findall(r'^(\w+)\s+GEMM (\d+)x(\d+)x(\d+): ([\d.]+) ms end-to-end', text, re.M)]
 
 
-def show(title, rows, notes=()):
-    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
-    print(f"\n{title}")
-    for r in rows:
-        print("  " + "  ".join(f"{c:<{w}}" if i == 0 else f"{c:>{w}}" for i, (c, w) in enumerate(zip(r, widths))))
-    for n in notes:
-        print(f"  {n}")
+# The CSVs of the table, from the logs of a run (or the paper's)
+if args.paper:
+    src = PAPER_DIR
+else:
+    src = args.logs
+    aie_logs = sorted(glob.glob(os.path.join(src, 'gemm_*.log')))
+    aie_logs = [p for p in aie_logs if os.path.basename(p) != 'gemm_thor.log']
+    if aie_logs:
+        pd.DataFrame([r for p in aie_logs for r in parse_aie(p)]).to_csv(os.path.join(src, 'gemm_aie.csv'), index=False)
+        print(', '.join(os.path.relpath(p) for p in aie_logs) + f' -> {os.path.relpath(src)}/gemm_aie.csv')
+    if os.path.exists(os.path.join(src, 'gemm_thor.log')):
+        pd.DataFrame(parse_thor(os.path.join(src, 'gemm_thor.log'))).to_csv(os.path.join(src, 'gemm_thor.csv'), index=False)
+        print(f'{os.path.relpath(src)}/gemm_thor.log -> {os.path.relpath(src)}/gemm_thor.csv')
 
 
-def write(path, rows):
-    with open(path, "w", newline="") as f:
-        csv.writer(f).writerows(rows)
+def read(name):
+    for d in (src, PAPER_DIR):
+        if os.path.exists(os.path.join(d, name)):
+            print(f'{name}: {os.path.relpath(d)}')
+            return pd.read_csv(os.path.join(d, name))
+    print(f'{name}: none')
+    return pd.DataFrame(columns=['format'])
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.parse_args()
-    src = os.path.join(EXP_DIR, "results")
-    gemm_path, gemm_text = read(src, "gemm_coyote.log")
-    thor_path, thor_text = read(src, "gemm_thor.log", fallback=True)
-    aie, thor = gemm_coyote(gemm_text), gemm_thor(thor_text)
-    print("logs: " + ", ".join(os.path.relpath(p, EXP_DIR) for p in (gemm_path, thor_path) if p))
-
-    # Table 8: one row per GEMM format, in the paper's columns
-    table8 = [["Workload", "Thor", "AIE", "Speed-up"]]
-    for ours, theirs, label, unit in FORMATS:
-        a = rate(aie[ours]["n"], aie[ours]["single"][0]) if aie.get(ours, {}).get("single") else None
-        t = rate(*thor[theirs]) if theirs in thor else None
-        table8.append([f"Dense GEMM, {label} ({unit})", f"{t:.2f}" if t else "-", f"{a:.2f}" if a else "-",
-                       f"{a / t:.2f}x" if a and t else "-"])
-    n = next(iter(aie.values()))["n"] if aie else 0
-    show(f"Table 8. AI Engine array compared to the NVIDIA Jetson Thor ({n} x {n} x {n})", table8,
-         ["The paper's second workload (pattern matching, FP32) is not part of this artifact."])
-
-    # The AI Engine runs in detail
-    details = [["Format", "Single [ms]", "min [ms]", "max [ms]", "TOP/s", "Back to back [ms]", "TOP/s", "RD [GB/s]", "WR [GB/s]", "Check"]]
-    for ours, _, label, _ in FORMATS:
-        r = aie.get(ours)
-        if not r or not r["single"] or not r["b2b"]:
-            continue
-        (mean, lo, hi, _, _), (b2b, rd, wr) = r["single"], r["b2b"]
-        details.append([label, f"{mean:.4f}", f"{lo:.4f}", f"{hi:.4f}", f"{rate(r['n'], mean):.2f}", f"{b2b:.4f}",
-                        f"{rate(r['n'], b2b):.2f}", f"{rd:.2f}", f"{wr:.2f}", r["check"]])
-    show("AI Engine GEMM on Coyote: single GEMMs and GEMMs back to back (card memory traffic of the latter)", details)
-
-    for name, rows in [("table8.csv", table8), ("gemm.csv", details)]:
-        write(os.path.join(src, name), rows)
-    print(f"\n-> {os.path.relpath(src, EXP_DIR)}/{{table8,gemm}}.csv")
+def throughput(row, time_col):
+    # Tera-operations per second
+    return 2 * row['m'] * row['n'] * row['k'] / units.convert(row[time_col], 'ms', 's') / 1e12
 
 
-if __name__ == "__main__":
-    main()
+aie = read('gemm_aie.csv')
+aie = aie[aie['mode'] == 'single'].set_index('format') if 'mode' in aie else aie.set_index('format')
+thor = read('gemm_thor.csv').set_index('format')
+
+rows = []
+for fmt, (_, label, unit) in FORMATS.items():
+    a = throughput(aie.loc[fmt], 'time_mean_ms') if fmt in aie.index else None
+    t = throughput(thor.loc[fmt], 'time_median_ms') if fmt in thor.index else None
+    rows.append([f'Dense GEMM, {label} ({unit})', f'{t:.2f}' if t else '-', f'{a:.2f}' if a else '-',
+                 f'{a / t:.2f}x' if a and t else '-'])
+gpu = thor['device'].iloc[0] if len(thor) else 'Jetson Thor'
+table = pd.DataFrame(rows, columns=['Workload', gpu, 'AIE', 'Speed-up']).set_index('Workload').rename_axis(None)
+print(f'\nTable 8. AI Engine array compared to the NVIDIA {gpu}\n{table.to_string()}')
+if 'check' in aie:
+    print('AI Engine result check: ' + ', '.join(f'{fmt} {aie.loc[fmt, "check"]}' for fmt in FORMATS if fmt in aie.index))
