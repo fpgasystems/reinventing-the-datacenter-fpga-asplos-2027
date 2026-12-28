@@ -1,66 +1,166 @@
-# 4.1 ARM cores (Tables 5, 6, 7)
+# 4.1 Arm cores (Tables 5, 6, 7)
 
-Linux on the two Cortex-A72 of the VCK5000, next to Coyote (Coyote's Arm cores interface, pull request #332). Memory bandwidth and latency of the ARM (tinymembench, multichase, multiload) and meabo's ten phases of typical kernels, compared with opendpu on the same card (Linux on one or on four DDR controllers), a BlueField-2 and a Xeon Gold 6246R. Coyote builds Linux with the benchmarks in its root file system into the device image: programming the card boots Linux, and a script runs the benchmarks through the card's serial console.
+This directory contains the hardware design, the benchmarks and the scripts for the Arm core experiments of Section 4.1 of the paper. We measure the memory bandwidth and latency of the two Cortex-A72 cores of the VCK5000 and their run time on a set of typical kernels, and compare them with the eight Cortex-A72 cores of an NVIDIA BlueField-2 DPU. Following the layout of the other experiments, `hw` contains the hardware design, `arm` contains the benchmarks that run on the Arm cores, and `scripts` runs the benchmarks and parses the results.
 
-## Vivado version
-- Reproduction: Vivado, Vitis and PetaLinux 2025.2, like the other experiments; Coyote builds Linux with the PetaLinux of the Vivado release. The host of the card needs a Vivado hardware manager to program over JTAG (`VIVADO_SETTINGS`, default `/tools/Xilinx/2025.2/Vivado/settings64.sh`), but no license.
+## Table of contents
+[Experiment overview](#experiment-overview)
 
-## Parts
-| Folder | What | Paper item | Origin |
+[Folder structure](#folder-structure)
+
+[Hardware synthesis](#hardware-synthesis)
+
+[Software and driver compilation](#software-and-driver-compilation)
+
+[Deploying and running the benchmark](#deploying-and-running-the-benchmark)
+
+[Running on the BlueField-2](#running-on-the-bluefield-2)
+
+[Parsing the results](#parsing-the-results)
+
+[Additional information](#additional-information)
+
+## Experiment overview
+Coyote can build a Linux image for the Arm cores of Versal devices and include it in the device image, so that Linux boots every time the card is programmed. In this experiment, the root file system of this Linux image also contains three widely used memory benchmarks, which are compiled for the Cortex-A72 during the hardware build. After programming the card, a script logs in on the console of the Arm cores and runs the benchmarks:
+
+| Benchmark | Command | What it measures | Paper item |
 |---|---|---|---|
-| `coyote_patches/`, `scripts/setup_exact_coyote.sh` | The Coyote of the experiment in `paper_coyote/`: d0a12c5d (pull request #332, Arm cores of the Versal cards) with six fixes: `0001` and `0002` static and shell synthesis of the Versal builds, `0003` Linux on the VCK5000 (UART console, `clk_ignore_unused`), `0004` the full image although the static design cannot be locked, `0005` the XSA of Linux with its hardware handoff (2025.2), `0006` root on the console (2025.2) | | patches to Coyote |
-| `hw/` | The hardware: `EN_ARM` with one vFPGA (Example 17's latency vFPGA, since `EN_ARM` needs a control window) and `BUILD_LINUX`: Linux with the benchmarks in `cyt_top.pdi` | | |
-| `arm/` | tinymembench, multichase (with multiload) and meabo, cloned at the commits of the paper's runs (`make fetch`) and built into `/usr/bin` of Linux (`ARM_APP_DIR`: `CMakeLists.txt`, `build.sh`) | Tables 5, 6, 7 | upstream a2cf6d7, 6e10f1c, 8996427 + `meabo.patch` |
-| `host/` | `program_and_test.sh`: JTAG programming and the Coyote driver | | |
-| `reproduce.sh` | Build, compile and test in one script | Tables 5, 6, 7 | |
-| `scripts/run_arm.sh`, `scripts/arm_console.py` | Programs the card and runs the benchmarks through its serial console | | |
-| `scripts/parse_arm.py` | Logs -> Tables 5, 6 and 7 (`table5.csv`, `table6.csv`, `table7.csv`) | Tables 5, 6, 7 | |
-| `results/paper-src/` | Logs of the paper: `*_mc1` and `*_mc4` (opendpu, Linux on 1 or 4 DDR controllers; the paper's VCK5000 column is `*_mc4`), `*_bf2` (BlueField-2; `meabo_bf2_x8`: 8 cores), `*_6246R` (Xeon Gold 6246R); the tables (`parse_arm.py --paper`) | Tables 5, 6, 7 | |
+| [tinymembench](https://github.com/ssvb/tinymembench) | `tinymembench` | Copy (`standard memcpy`) and fill (`standard memset`) bandwidth, and the latency of a single random read in a 64 MiB buffer; one thread | Table 5 |
+| [multichase](https://github.com/google/multichase) | `multichase -m 512M -v` | Pointer-chase latency in 512 MiB, one thread, 5 samples | Table 6 |
+| multiload (part of multichase) | `multiload -n 5 -t 2 -m 512M -l memcpy-libc -v`, the same with `memset-libc` | Sustained copy and fill bandwidth in 512 MiB with both cores, 5 samples | Table 6 |
+| [meabo](https://github.com/ARM-software/meabo) | `meabo -C 2` | Run time of ten phases of typical kernels (vector arithmetic, sparse matrix-vector product, linked lists, random accesses, ...) with both cores, default sizes | Table 7 |
 
-## Configuration
-- Hardware (`hw/`): VCK5000 static flow (`BUILD_STATIC=1`, `BUILD_SHELL=0`, `EN_SHELL_PBLOCK=0`), `N_REGIONS=1`, `EN_STRM=1`, `EN_MEM=1`, `N_CARD_AXI=1`, `EN_ARM=1` (a 4 KiB control window and interrupt line 0 for vFPGA 0), `BUILD_LINUX=1`, default clocks (250 MHz).
-- Memory: Linux has 2 GiB, the lower half of DDR controller 0 (at address 0); the card memory is four blocks of 2 GiB, one per controller.
-- Console: the PS UART (PMC MIO 16-17), the card's USB serial port, 115200 baud; root logs in without a password. TF-A, U-Boot and Linux use it.
-- Benchmarks: the commands of opendpu's logs (`results/paper-src/*_mc1.log`); meabo with `-C 2 -r 8192 -c 8192`, since phase 6's sparse matrix of 16384 x 16384 (1.6 GB) does not fit into 2 GiB. All other sizes are meabo's defaults, as in the other logs.
+The BlueField-2 column of the tables comes from runs of the same benchmarks on the DPU's eight cores (`-t 8` and `-C 8`), built natively with Ubuntu 22.04 and GCC 11.4 (see [Running on the BlueField-2](#running-on-the-bluefield-2)). The results of both devices are included in `results/paper-src/`.
 
-## Build, compile and test in one script
-```bash
-./reproduce.sh                          # build, compile and test on one machine with the tools and the card
-./reproduce.sh build                    # on a build machine (about 4 hours)
-./reproduce.sh compile test             # on the host of the card; ends with "RESULT: ALL OK"
+The hardware is built in Coyote's static flow for the VCK5000, as Coyote's Example 15 (Arm cores), with the following parameters, all set in `hw/CMakeLists.txt`:
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| `EN_ARM` | 1 | Arm cores interface, with a 4 KiB control window and an interrupt line for vFPGA 0 |
+| `BUILD_LINUX` | 1 | Linux for the Arm cores, built with PetaLinux and included in `cyt_top.pdi` |
+| `ARM_APP_DIR` | `arm/` | The benchmarks, installed in `/usr/bin` of the root file system |
+| `N_REGIONS`, `N_CARD_AXI` | 1, 1 | One vFPGA with one card stream |
+
+`EN_ARM` needs at least one vFPGA with a control window, so the design includes the latency vFPGA of Example 15 (`coyote/examples/15_arm_cores/hw/src/latency`). The benchmarks do not use it. Linux on the Arm cores uses the 4 GiB of the first of the VCK5000's four DDR4 controllers; the clocks are Coyote's defaults (250 MHz).
+
+## Folder structure
 ```
-`test` takes `-b <PCIe address of the card>` and `-t <serial port of the Arm cores>` (see Run). The stages are the steps below.
-
-## Build (Vivado 2025.2, in `screen`, about 4 hours)
-```bash
-make coyote    # paper_coyote/ (scripts/setup_exact_coyote.sh)
-make fetch     # arm/src/: the benchmarks
-make hw        # hw/builds/vck5000/bitstreams/cyt_top.pdi: the hardware and Linux with the benchmarks
-```
-- The tools are expected in `/tools/Xilinx/2025.2` (`XILINX=<path>` for another place); every step has only the 2025.2 tools in a clean environment.
-- `make linux` builds Linux again (e.g., after a change in `arm/`) and puts it into the same device image.
-- The first build of Linux downloads packages and takes about 30 minutes of the 4 hours. The build folder takes 31 GB.
-
-## Run
-On the host of the card (sudo without a password), from this folder:
-```bash
-make host                       # the Coyote driver (paper_coyote/driver/build/coyote_driver.ko)
-scripts/run_arm.sh              # about 15 min; ends with "RESULT: ALL OK"
-python3 scripts/parse_arm.py    # results/*_coyote.log -> Tables 5, 6, 7 in results/
-```
-`run_arm.sh` programs `cyt_top.pdi` over JTAG (`host/program_and_test.sh`; without `-b`, it finds the card by the device ID of Coyote, `10ee:b03f`, or opendpu, `10ee:b334`). Linux then boots on its own. `scripts/arm_console.py` logs in on the serial console and runs each command. The console is interface 2 of the card's USB serial device, `/dev/serial/by-id/usb-Xilinx_VCK5000*-if02-port0`, which `run_arm.sh` takes if there is one card (else `-t <port>`). By hand: `sudo screen <port> 115200`, login `root`.
-
-## Output: Tables 5, 6 and 7
-`scripts/parse_arm.py` prints the tables in the layout of the paper and writes them to `table5.csv`, `table6.csv` and `table7.csv`: VCK5000 from the logs of `--vck5000` (default `coyote`, this artifact; with `--paper`, `mc4`), BlueField-2 from `bf2` (Tables 5 and 6) and `bf2_x8` (Table 7, all 8 cores), taken from `results/paper-src/` if a run has none. Units and rounding as in the paper:
-- Table 5: tinymembench `standard memcpy` and `standard memset` (MB/s with 1 MB = 10^6 bytes, / 1000), single random read in 64 MiB without huge pages (ns); one thread.
-- Table 6: multichase pointer chase in 512 MiB, the mean of its 5 samples (multichase itself prints their minimum); multiload memcpy and memset, the mean of 5 samples in MiB/s, * 2^20 / 10^9; all cores (2 threads on the VCK5000, 8 on the BlueField-2).
-- Table 7: meabo's phases and their sum (s), all cores (2 and 8).
-
-```bash
-python3 scripts/parse_arm.py --paper                 # the paper's tables: results/paper-src/ -> results/paper-src/table{5,6,7}.csv
-python3 scripts/parse_arm.py --paper --vck5000 mc1   # the same with opendpu on one DDR controller -> table{5,6,7}_mc1.csv
+4.1_arm/
+├── hw/CMakeLists.txt           # VCK5000, EN_ARM, BUILD_LINUX, vFPGA of Coyote's Example 15
+├── arm/
+│   ├── fetch_benchmarks.sh     # clones tinymembench, multichase and meabo into arm/src/
+│   ├── CMakeLists.txt          # ARM_APP_DIR project: builds the benchmarks into /usr/bin of Linux
+│   └── build.sh                # compiles the benchmarks with their own Makefiles
+├── scripts/
+│   ├── run_arm.py              # runs the benchmarks over the console of the Arm cores
+│   ├── run_bf2.sh              # builds and runs the benchmarks natively on a BlueField-2
+│   ├── arm_jtag_console.tcl    # console of the Arm cores over JTAG (xsdb)
+│   └── parse_arm.py            # logs -> CSVs -> Tables 5, 6 and 7
+└── results/                    # Logs and CSVs of new runs
+    └── paper-src/              # The data behind the paper
 ```
 
-## Notes
-- `EN_ARM` (pull request #332) gives each vFPGA a control window in the Arm cores' address space and interrupt lines to them, and shares card memory with them (Example 17 of `paper_coyote`); the benchmarks use none of this.
-- The device image has no locked static design (`0004`): without a shell pblock, the placer mixes static and shell cells in the sites at the new Arm boundary, and `update_design -black_box` fails. The full image does not need it.
+## Hardware synthesis
+The build requires Vivado and PetaLinux of the same release; the paper experiments were done with Vivado and PetaLinux 2025.2. PetaLinux has its own host requirements, e.g., `/bin/sh` must be `bash` and a few packages must be installed (see the PetaLinux documentation, UG1144). The Linux build downloads packages from AMD's mirrors, so the build machine needs internet access. In general, hardware builds take hours, so it's recommended to use `screen` or `tmux`, to make sure the build survives a lost connection.
+
+First, the benchmarks are cloned into `arm/src/`, at the commits used in the paper (requires internet access). Then, the hardware is built as usual, where `<4.1_arm>` is the path to this folder:
+```bash
+bash <4.1_arm>/arm/fetch_benchmarks.sh
+
+source <path-to-vivado>/settings64.sh
+source <path-to-petalinux>/settings.sh
+cd <4.1_arm>/hw
+mkdir build_hw && cd build_hw
+cmake ../ -DFDEV_NAME=vck5000
+make project && make bitgen
+```
+`make bitgen` ends by building Linux with the benchmarks and adding it to the device image, `build_hw/bitstreams/cyt_top.pdi`. After a change in `arm/`, `make linux` rebuilds only Linux and the device image, not the hardware.
+
+## Software and driver compilation
+There is no host software for this experiment, since the benchmarks run on the Arm cores. Programming the card on the HACC (see below) also inserts the Coyote driver, which is built from the root of the artifact with:
+```bash
+make -C coyote/driver TARGET_PLATFORM=versal
+```
+The module is in `coyote/driver/build/coyote_driver.ko`.
+
+## Deploying and running the benchmark
+### Deploying on the ETHZ HACC
+Unless otherwise noted, the experiments in the paper were conducted on the [AMD-ETHZ Heterogeneous Accelerated Compute Cluster (HACC)](https://systems.ethz.ch/research/data-processing-on-modern-hardware/hacc.html), which hosts nodes with varying FPGAs, including U55C, V80 and VCK5000. The HACC is generally publicly available to researchers who can apply for access through the [AMD University Program on HACCs](https://www.amd-haccs.io/). Resources on how to access the ETH HACC cluster, book nodes and configure experiments can be found in the ETH HACC [documentation](https://github.com/fpgasystems/hacc).
+
+At the time of artifact preparation (December 2026), the experiments described in Section 4.1 can be conducted on the following node:
+- VCK5000: hacc-gpu-u55c-01
+
+The systems above are configured with Ubuntu 22.04 running Linux 6.8.0; though the configuration of nodes is subject to change over time. Additionally, all nodes include Vivado, CMake and gcc.
+
+Coyote already includes a helper script, `coyote/util/program_hacc_local.sh`, which programs the FPGA with a bitstream and inserts the driver:
+```bash
+bash coyote/util/program_hacc_local.sh <4.1_arm>/hw/build_hw/bitstreams/cyt_top.pdi coyote/driver/build/coyote_driver.ko <device>
+```
+`<device>` is the hdev device number of the VCK5000, which `hdev examine` lists. Linux starts booting on the Arm cores as soon as the card is programmed.
+
+### Deploying on an independent set-up
+Before deploying the experiment on an independent set-up, ensure the following system requirements are met:
+- **FPGA**: AMD VCK5000, also connected via JTAG to program the FPGA and to reach the console of the Arm cores
+- **Vivado**, to program the FPGA via the Hardware Manager, and its `xsdb` for the console
+- **Python >= 3.10**; the parser also needs pandas (see `requirements.txt` at the root of the artifact)
+
+The steps to follow when deploying the experiment on an independent set-up are:
+
+0. Remove any stock FPGA drivers from XRT: `sudo rmmod xocl` and `sudo rmmod xclmgmt`. If the FPGA is already running Coyote, remove its driver: `sudo rmmod coyote_driver`.
+1. Program the FPGA with `hw/build_hw/bitstreams/cyt_top.pdi`, using the Vivado Hardware Manager via the GUI or a custom script. An example TCL script to program the bitstream can be found [here](https://github.com/fpgasystems/hdev/blob/main/cli/program/flash_bitstream.tcl).
+2. Rescan the PCIe devices (e.g., by removing the FPGA's PCIe device and rescanning the bus via `/sys/bus/pci`); this may require some tuning for your system. Alternatively, you can do a **warm** reboot of the system, which rescans PCIe but keeps the bitstream loaded.
+3. Insert the driver using `sudo insmod coyote/driver/build/coyote_driver.ko`.
+
+### Running the experiment
+Coyote runs the console of the Arm cores over JTAG through `xsdb` which opens a terminal on the first Arm core and serves it on a TCP port. `scripts/run_arm.py` does this, logs in as `root` (password `root`) and runs the benchmarks of the [Experiment overview](#experiment-overview) one after the other. The boot of Linux waits until the console is open, so the script can be started any time after programming the card. From this folder, on the node with the card:
+```bash
+source <path-to-vivado>/settings64.sh    # for xsdb
+python3 scripts/run_arm.py --cable <JTAG cable serial>
+```
+The run takes about 15 minutes. The options of `run_arm.py` are:
+- `--cable` (default: any): the serial of the card's JTAG cable. It is needed if the node has several cards connected via JTAG, as on the HACC node above. In `xsdb`, `connect` followed by `jtag targets` lists the cables with their serials.
+- `--out` (default `results/`): folder of the logs.
+- `--login-timeout` (default 300 s) and `--timeout` (default 3600 s per benchmark).
+
+The script appends the output of each benchmark to `tinymembench.log`, `multichase.log` (multichase and multiload) or `meabo.log` in `--out`, after a line with the command. It stops `xsdb` at the end, so that the card can be programmed again.
+
+## Running on the BlueField-2
+The BlueField-2 runs the same benchmarks natively on its Arm cores, under its own Linux (we used Ubuntu 22.04 with GCC 11.4). The DPU needs `make` and `gcc`, and a copy of this folder with the benchmarks in `arm/src/`. If the DPU has no access to GitHub, run `arm/fetch_benchmarks.sh` on the host and copy the folder afterwards. On the DPU, from this folder:
+```bash
+bash arm/fetch_benchmarks.sh    # unless arm/src/ was copied
+bash scripts/run_bf2.sh
+```
+`run_bf2.sh` builds tinymembench, multichase and meabo with their own Makefiles and runs the commands of the paper: `tinymembench`, `multiload -n 5 -t <cores> -m 512M -l memcpy-libc -v` (and `memset-libc`), `multichase -m 512M -v` and `meabo -C <cores>`. `<cores>` is the number of online cores (`nproc`), i.e., 8 on the BlueField-2, as in the paper; `-c <cores>` overrides it, and `-o <folder>` changes the folder of the logs (default `results/bf2`). The run takes about 15 minutes.
+
+The logs are then parsed on the host, from the artifact, after copying `results/bf2/` back into this folder:
+```bash
+python3 scripts/parse_arm.py --logs results/bf2 --device BlueField-2
+```
+The parser writes the CSVs of the BlueField-2 to `results/bf2/` and prints the tables with the VCK5000 column from `results/paper-src/`. The script should also run on a BlueField-3; in that case, use another folder and device name, e.g., `bash scripts/run_bf2.sh -o results/bf3` and `python3 scripts/parse_arm.py --logs results/bf3 --device BlueField-3`, which adds a BlueField-3 column to the tables.
+
+## Parsing the results
+`scripts/parse_arm.py` converts the logs of a run into one CSV per benchmark and prints Tables 5, 6 and 7. From this folder (the required Python packages are listed in `requirements.txt` at the root of the artifact):
+```bash
+python3 scripts/parse_arm.py            # results/*.log -> results/{tinymembench,multichase,multiload,meabo}.csv, then the tables
+python3 scripts/parse_arm.py --paper    # the tables from results/paper-src/*.csv
+```
+With `--logs <folder>`, the logs are read from another folder and the CSVs are written there; `--device` (default `VCK5000`) is the device name in the CSV rows. The tables have one column per device. A device without rows in the new CSVs, such as the BlueField-2, is taken from `results/paper-src/`.
+
+The CSVs have one row per measurement:
+
+| CSV | Columns | Used in the tables |
+|---|---|---|
+| `tinymembench.csv` | `device, threads, memcpy_MBps, memset_MBps, random_read_64MiB_ns` | Table 5: all three values, with MB/s converted to GB/s |
+| `multichase.csv` | `device, threads, memory_MiB, sample, latency_ns` | Table 6: the mean of the samples |
+| `multiload.csv` | `device, load, threads, memory_MiB, sample, throughput_MiBps` | Table 6: the mean of the samples with the most threads, converted to GB/s |
+| `meabo.csv` | `device, cores, phase, duration_ns` | Table 7: each phase in seconds, and their sum |
+
+tinymembench reports MB/s with 1 MB = 10^6 bytes; multiload reports MiB/s.
+
+## Additional information
+- To use the console of the Arm cores by hand, start the same `xsdb` script, which prints the TCP port and serves the console until it is stopped with Ctrl+C:
+  ```bash
+  xsdb scripts/arm_jtag_console.tcl /tmp/arm_port <JTAG cable serial>
+  telnet localhost <port>
+  ```
+  Close `xsdb` before programming the card again.
+- multichase prints the minimum of its pointer-chase samples; Table 6 shows their mean.

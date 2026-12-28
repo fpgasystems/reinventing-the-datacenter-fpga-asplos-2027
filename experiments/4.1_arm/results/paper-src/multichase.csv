@@ -1,0 +1,11 @@
+device,threads,memory_MiB,sample,latency_ns
+VCK5000,1,512.0,0,180.6
+VCK5000,1,512.0,1,180.3
+VCK5000,1,512.0,2,180.5
+VCK5000,1,512.0,3,180.8
+VCK5000,1,512.0,4,180.5
+BlueField-2,1,512.0,0,273.1
+BlueField-2,1,512.0,1,272.2
+BlueField-2,1,512.0,2,272.1
+BlueField-2,1,512.0,3,272.8
+BlueField-2,1,512.0,4,272.0

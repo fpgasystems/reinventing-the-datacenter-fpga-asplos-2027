@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 ######################################################################################
 # MIT Licence
 # Copyright (c) 2026, Systems Group, ETH Zurich
@@ -22,125 +23,139 @@
 # SOFTWARE.
 ######################################################################################
 
-"""Tables 5, 6 and 7 of the paper from the ARM benchmark logs, in the layout of the paper.
 
-Reads <dir>/tinymembench_<platform>.log, multichase_<platform>.log (multichase and multiload) and meabo_<platform>.log.
-VCK5000 column: the logs of --vck5000: coyote (this artifact, as scripts/run_arm.sh writes them; the default), mc4 or mc1
-(opendpu with Linux on 4 or 1 DDR controllers; mc4 is the paper's and the default with --paper). BlueField-2 column: bf2 (Tables 5 and 6) and bf2_x8 (Table 7, all 8 cores),
-from results/paper-src/ if <dir> has none. Units and rounding as in the paper: tinymembench MB/s / 1000; multiload, the mean of
-its samples in MiB/s, * 2^20 / 10^9; pointer chase, the mean of the samples (multichase itself prints their minimum).
+"""Tables 5, 6 and 7: memory bandwidth and latency (tinymembench, multichase, multiload) and meabo on the Arm cores.
 
-    python3 scripts/parse_arm.py                        # results/ (a run)    -> results/table{5,6,7}.csv
-    python3 scripts/parse_arm.py --paper                # results/paper-src/ -> results/paper-src/table{5,6,7}.csv
-    python3 scripts/parse_arm.py --paper --vck5000 mc1  # opendpu with Linux on 1 DDR controller in the VCK5000 column
+    python3 scripts/parse_arm.py            # results/*.log (run_arm.py) -> results/*.csv, then Tables 5-7
+    python3 scripts/parse_arm.py --paper    # Tables 5-7 from results/paper-src/*.csv
+
+The logs of a run (tinymembench.log, multichase.log, meabo.log in --logs) are converted to one CSV per benchmark in the
+same folder, with --device in every row. The tables have a column per device; a device without rows there (e.g., the
+BlueField-2) is taken from results/paper-src/. Values as in the paper:
+- Table 5: tinymembench 'standard memcpy' and 'standard memset', and a single random read in 64 MiB without huge pages.
+- Table 6: the mean of the pointer-chase samples of multichase, and the mean of the multiload samples with the most threads.
+- Table 7: the duration of each meabo phase and their sum.
 """
 
 import argparse
-import csv
 import os
 import re
+import sys
 
-EXP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PAPER_DIR = os.path.join(EXP_DIR, "results", "paper-src")
-PHASES = ["1. FP/int (local)", "2. Vector mul+add", "3. Scalar add/reduce", "4. Vector add", "5. Vector add (indirect)",
-          "6. Sparse mat-vec", "7. Linked-list traversal", "8. Electrostatic force", "9. Palindrome", "10. Random access"]
+import pandas as pd
 
+EXP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+PAPER_DIR = os.path.join(EXP_DIR, 'results', 'paper-src')
+sys.path.insert(0, os.path.join(EXP_DIR, '..', '..', 'common', 'python'))
+import units  # noqa: E402
 
-def tinymembench(text):
-    return {"copy": float(re.search(r"standard memcpy\s*:\s*([\d.]+) MB/s", text).group(1)),
-            "fill": float(re.search(r"standard memset\s*:\s*([\d.]+) MB/s", text).group(1)),
-            # The first latency table is without huge pages (MADV_NOHUGEPAGE)
-            "random": float(re.search(r"^\s*67108864 :\s*([\d.]+) ns", text, re.M).group(1))}
+DEVICES = ['VCK5000', 'BlueField-2']
+PHASES = ['1. FP/int (local)', '2. Vector mul+add', '3. Scalar add/reduce', '4. Vector add', '5. Vector add (indirect)',
+          '6. Sparse mat-vec', '7. Linked-list traversal', '8. Electrostatic force', '9. Palindrome', '10. Random access']
 
-
-def multichase(text):
-    samples = [float(v) for v in re.findall(r"^\s*[\d.]+\s+avg=([\d.]+)", text, re.M)]
-    loads = {}  # load -> (threads, mean MiB/s); the run with the most threads, i.e., all cores
-    for avg, values in re.findall(r"LdAvgMibs=([\d.]+).*?\nSamples\s*,[^\n]*\n([^\n]*)", text, re.S):
-        cols = [c.strip() for c in values.split(",")]
-        load, threads = cols[11], int(cols[6])
-        if threads > loads.get(load, (0, 0))[0]:
-            loads[load] = (threads, float(avg))
-    return {"chase": sum(samples) / len(samples), "loads": loads}
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument('--paper', action='store_true', help='print the tables from results/paper-src/ (no logs are read)')
+parser.add_argument('--logs', default=os.path.join(EXP_DIR, 'results'), help='folder of the logs and CSVs (default: results/)')
+parser.add_argument('--device', default='VCK5000', help='device of the logs (default: VCK5000)')
+args = parser.parse_args()
 
 
-def meabo(text):
-    phases = dict((int(p), int(ns) / 1e9) for p, ns in re.findall(r"Phase (\d+) duration \(ns\): (\d+)", text))
-    return {"cpus": int(re.search(r"Number of cpus (\d+)", text).group(1)),
-            "rows": int(re.search(r"Number of rows (\d+)", text).group(1)),
-            "phases": [phases[i] for i in range(1, 11)]}
+def read_log(name):
+    path = os.path.join(args.logs, name)
+    if not os.path.exists(path):
+        sys.exit(f'Error: no {os.path.relpath(path)}; run scripts/run_arm.py (or run_bf2.sh) first, or use --paper')
+    with open(path) as f:
+        return f.read()
 
 
-def read(src, bench, platform):
-    for d in (src, PAPER_DIR):
-        path = os.path.join(d, f"{bench}_{platform}.log")
-        if os.path.exists(path):
-            with open(path) as f:
-                return path, f.read()
-    raise SystemExit(f"Error: no {bench}_{platform}.log in {os.path.relpath(src, EXP_DIR)} or results/paper-src")
+def parse_tinymembench(text):
+    # The first latency table is without huge pages (MADV_NOHUGEPAGE)
+    return pd.DataFrame([{
+        'device': args.device, 'threads': 1,
+        'memcpy_MBps': float(re.search(r'standard memcpy\s*:\s*([\d.]+) MB/s', text).group(1)),
+        'memset_MBps': float(re.search(r'standard memset\s*:\s*([\d.]+) MB/s', text).group(1)),
+        'random_read_64MiB_ns': float(re.search(r'^\s*67108864 :\s*([\d.]+) ns', text, re.M).group(1)),
+    }])
 
 
-def gbps(mibps):
-    return mibps * 2**20 / 1e9
+def parse_multichase(text):
+    # One block per command; the pointer chase prints one row per sample ('<thread 0> avg=<mean of the threads>')
+    chase, load = [], []
+    for block in re.split(r'^\S*[#$] ', text, flags=re.M)[1:]:
+        memory_MiB = float(re.search(r'total_memory = \d+ \(([\d.]+) MiB\)', block).group(1))
+        threads = int(re.search(r'nr_threads = (\d+)', block).group(1))
+        if 'memload = ' in block:  # multiload
+            name = re.search(r'memload = (\S+)', block).group(1)
+            for i, v in enumerate(re.findall(r'Total\(MiB/s\)=([\d.]+)', block)):
+                load.append({'device': args.device, 'load': name, 'threads': threads, 'memory_MiB': memory_MiB,
+                             'sample': i, 'throughput_MiBps': float(v)})
+        else:
+            for i, v in enumerate(re.findall(r'^\s*[\d.]+\s+avg=([\d.]+)', block, re.M)):
+                chase.append({'device': args.device, 'threads': threads, 'memory_MiB': memory_MiB,
+                              'sample': i, 'latency_ns': float(v)})
+    return pd.DataFrame(chase), pd.DataFrame(load)
 
 
-def show(title, header, rows, notes):
-    w = max(len(r[0]) for r in rows + [header])
-    print(f"\n{title}\n  {header[0]:<{w}}  {header[1]:>9}  {header[2]:>11}")
-    for r in rows:
-        print(f"  {r[0]:<{w}}  {r[1]:>9}  {r[2]:>11}")
+def parse_meabo(text):
+    cores = int(re.search(r'Number of cpus (\d+)', text).group(1))
+    return pd.DataFrame([{'device': args.device, 'cores': cores, 'phase': int(p), 'duration_ns': int(ns)}
+                         for p, ns in re.findall(r'Phase (\d+) duration \(ns\): (\d+)', text)])
+
+
+# The CSVs of the tables, from the logs of a run (or the paper's)
+if args.paper:
+    src = PAPER_DIR
+else:
+    src = args.logs
+    chase, load = parse_multichase(read_log('multichase.log'))
+    for name, df in [('tinymembench', parse_tinymembench(read_log('tinymembench.log'))), ('multichase', chase),
+                     ('multiload', load), ('meabo', parse_meabo(read_log('meabo.log')))]:
+        df.to_csv(os.path.join(src, f'{name}.csv'), index=False)
+    print(f'{os.path.relpath(src)}/*.log -> {os.path.relpath(src)}/{{tinymembench,multichase,multiload,meabo}}.csv')
+
+data = {}
+for name in ['tinymembench', 'multichase', 'multiload', 'meabo']:
+    df = pd.read_csv(os.path.join(src, f'{name}.csv'))
+    if src != PAPER_DIR:
+        paper = pd.read_csv(os.path.join(PAPER_DIR, f'{name}.csv'))
+        df = pd.concat([df, paper[~paper['device'].isin(df['device'])]])
+    data[name] = df
+present = list(dict.fromkeys(data['tinymembench']['device']))
+devices = [d for d in DEVICES if d in present] + [d for d in present if d not in DEVICES]
+
+
+def show(title, rows, notes=()):
+    table = pd.DataFrame(rows, columns=[''] + devices).set_index('').rename_axis(None)
+    print(f'\n{title}\n{table.to_string()}')
     for n in notes:
-        print(f"  {n}")
+        print(n)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--paper", action="store_true", help="the paper's logs in results/paper-src/")
-    ap.add_argument("--vck5000", help="logs of the VCK5000 column: coyote (default), mc4 (default with --paper) or mc1")
-    args = ap.parse_args()
-    src = PAPER_DIR if args.paper else os.path.join(EXP_DIR, "results")
-    default = "mc4" if args.paper else "coyote"
-    vck = args.vck5000 or default
-    suffix = "" if vck == default else "_" + vck
-    header = ["", "VCK5000", "BlueField-2"]
-    sources, tables = set(), {}
+# Table 5: tinymembench, one thread
+t = data['tinymembench'].set_index('device')
+show('Table 5. tinymembench single-thread memory bandwidth and latency', [
+    ['Copy bandwidth (GB/s)'] + [f"{units.convert(t.loc[d, 'memcpy_MBps'], 'MBps', 'GBps'):.1f}" for d in devices],
+    ['Fill bandwidth (GB/s)'] + [f"{units.convert(t.loc[d, 'memset_MBps'], 'MBps', 'GBps'):.1f}" for d in devices],
+    ['Random-read latency (ns)'] + [f"{t.loc[d, 'random_read_64MiB_ns']:.0f}" for d in devices]])
 
-    def logs(bench, vck, bf):
-        (p1, t1), (p2, t2) = read(src, bench, vck), read(src, bench, bf)
-        sources.update([p1, p2])
-        return t1, t2
+# Table 6: pointer chase (one thread) and multiload with all cores
+chase = data['multichase'].groupby('device')['latency_ns'].mean()
+load = data['multiload']
+load = load[load['threads'] == load.groupby('device')['threads'].transform('max')]
+load = load.groupby(['device', 'load']).agg(threads=('threads', 'first'), throughput_MiBps=('throughput_MiBps', 'mean'))
+show('Table 6. multichase pointer-chase latency and sustained multiload bandwidth', [
+    ['Pointer-chase latency (ns)'] + [f'{chase[d]:.0f}' for d in devices],
+    ['Sustained copy bandwidth (GB/s)']
+    + [f"{units.convert(load.loc[(d, 'memcpy-libc'), 'throughput_MiBps'], 'MiBps', 'GBps'):.1f}" for d in devices],
+    ['Sustained fill bandwidth (GB/s)']
+    + [f"{units.convert(load.loc[(d, 'memset-libc'), 'throughput_MiBps'], 'MiBps', 'GBps'):.1f}" for d in devices]],
+    ['multiload threads: ' + ', '.join(f"{d} {load.loc[(d, 'memcpy-libc'), 'threads']}" for d in devices)])
 
-    v, b = (tinymembench(t) for t in logs("tinymembench", vck, "bf2"))
-    tables[5] = ("Table 5. tinymembench single-thread memory bandwidth and latency",
-                 [["Copy bandwidth (GB/s)", f"{v['copy'] / 1000:.1f}", f"{b['copy'] / 1000:.1f}"],
-                  ["Fill bandwidth (GB/s)", f"{v['fill'] / 1000:.1f}", f"{b['fill'] / 1000:.1f}"],
-                  ["Random-read latency (ns)", f"{v['random']:.0f}", f"{b['random']:.0f}"]], [])
-
-    v, b = (multichase(t) for t in logs("multichase", vck, "bf2"))
-    cores = f"{v['loads']['memcpy-libc'][0]} threads on the VCK5000, {b['loads']['memcpy-libc'][0]} on the BlueField-2"
-    tables[6] = ("Table 6. multichase pointer-chase latency and sustained multiload bandwidth (all cores)",
-                 [["Pointer-chase latency (ns)", f"{v['chase']:.0f}", f"{b['chase']:.0f}"],
-                  ["Sustained copy bandwidth (GB/s)", f"{gbps(v['loads']['memcpy-libc'][1]):.1f}",
-                   f"{gbps(b['loads']['memcpy-libc'][1]):.1f}"],
-                  ["Sustained fill bandwidth (GB/s)", f"{gbps(v['loads']['memset-libc'][1]):.1f}",
-                   f"{gbps(b['loads']['memset-libc'][1]):.1f}"]], [f"multiload: {cores}"])
-
-    v, b = (meabo(t) for t in logs("meabo", vck, "bf2_x8"))
-    rows = [[name, f"{x:.1f}", f"{y:.1f}"] for name, x, y in zip(PHASES, v["phases"], b["phases"])]
-    rows.append(["Total", f"{sum(v['phases']):.1f}", f"{sum(b['phases']):.1f}"])
-    notes = [f"meabo: {v['cpus']} cores on the VCK5000, {b['cpus']} on the BlueField-2"]
-    if v["rows"] != b["rows"]:
-        notes.append(f"Phase 6: matrix of {v['rows']} x {v['rows']} on the VCK5000, {b['rows']} x {b['rows']} on the BlueField-2")
-    tables[7] = ("Table 7. meabo per-phase runtime (seconds), all cores of each platform", rows, notes)
-
-    print(f"VCK5000: {vck}; logs: " + ", ".join(sorted(os.path.relpath(s, EXP_DIR) for s in sources)))
-    for n, (title, rows, notes) in tables.items():
-        show(title, header, rows, notes)
-        out = os.path.join(src, f"table{n}{suffix}.csv")
-        with open(out, "w", newline="") as f:
-            csv.writer(f).writerows([header] + rows)
-    print(f"\n-> {os.path.relpath(src, EXP_DIR)}/table{{5,6,7}}{suffix}.csv")
-
-
-if __name__ == "__main__":
-    main()
+# Table 7: meabo, all cores
+m = data['meabo'].pivot(index='phase', columns='device', values='duration_ns')
+seconds = units.convert(m, 'ns', 's')
+cores = data['meabo'].groupby('device')['cores'].first()
+show('Table 7. meabo per-phase runtime (s)',
+     [[name] + [f'{seconds.loc[p, d]:.1f}' for d in devices] for p, name in enumerate(PHASES, 1)]
+     + [['Total'] + [f'{seconds[d].sum():.1f}' for d in devices]],
+     ['meabo cores: ' + ', '.join(f'{d} {cores[d]}' for d in devices)])

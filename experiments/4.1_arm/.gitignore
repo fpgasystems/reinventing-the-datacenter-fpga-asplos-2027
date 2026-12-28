@@ -1,5 +1,2 @@
-/paper_coyote/
-/results/*.log
-/results/*.csv
-/hw/builds/
 /arm/src/
+/results/**/*.log

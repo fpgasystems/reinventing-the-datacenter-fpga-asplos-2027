@@ -1,0 +1,3 @@
+device,threads,memcpy_MBps,memset_MBps,random_read_64MiB_ns
+VCK5000,1,5482.1,8052.5,219.3
+BlueField-2,1,3159.8,9407.1,288.8

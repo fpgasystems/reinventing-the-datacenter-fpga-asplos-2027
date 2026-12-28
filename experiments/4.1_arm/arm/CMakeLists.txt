@@ -26,7 +26,7 @@ cmake_minimum_required(VERSION 3.16)
 project(arm_bench C)
 
 # The memory benchmarks of Tables 5-7 for /usr/bin of Linux on the Arm cores (ARM_APP_DIR of ../hw): build.sh builds the sources of
-# "make fetch" (src/) with their own Makefiles
+# fetch_benchmarks.sh (src/) with their own Makefiles
 set(BENCH tinymembench multichase multiload meabo)
 list(TRANSFORM BENCH PREPEND ${CMAKE_CURRENT_BINARY_DIR}/ OUTPUT_VARIABLE BENCH_BIN)
 add_custom_command(OUTPUT ${BENCH_BIN}

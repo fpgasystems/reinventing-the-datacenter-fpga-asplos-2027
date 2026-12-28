@@ -23,8 +23,8 @@
 # SOFTWARE.
 ######################################################################################
 
-# Builds the memory benchmarks with their own Makefiles and the flags of the paper's builds; CC, CFLAGS and LDFLAGS come from the
-# PetaLinux build (CMakeLists.txt). Usage: build.sh <sources of make fetch> <build folder>
+# Builds the memory benchmarks with their own Makefiles; CC, CFLAGS and LDFLAGS come from the
+# PetaLinux build (CMakeLists.txt). Usage: build.sh <sources of fetch_benchmarks.sh> <build folder>
 set -e
 S=$1
 B=$2
@@ -39,9 +39,10 @@ make -C "$B/tinymembench.src" CFLAGS="$CFLAGS $LDFLAGS"
 # The CPU features must not come from the build host (the Cortex-A72 is ARMv8.0), and there is no static C library; the linker flags of
 # the build are kept (GNU hash, checked by Yocto)
 make -C "$B/multichase.src" ARCH=aarch64 CAP= LDFLAGS="-g -O3 -pthread $LDFLAGS" multichase multiload
-# meabo with the flags of opendpu's build (results/paper-src/meabo_mc1.log), i.e., for the Cortex-A72 only; its Makefile would take an
-# ARCH from the environment as the name of another Makefile, and it sets LDFLAGS itself (empty without PAPI)
+# meabo with the flags of its Makefile, for the Cortex-A72; its Makefile would take an ARCH from the environment as the name of another
+# Makefile, and it sets LDFLAGS itself (empty without PAPI). -fcommon: validation.h defines an (unused) variable in every
+# file that includes it, which GCC 10 and newer reject by default
 make -C "$B/meabo.src" CC="$CC" ARCH= LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS -fopenmp -std=c99 -O3 -ffast-math -funroll-loops -ftree-vectorize \
-    -march=armv8-a+fp+simd -mcpu=cortex-a72 -mtune=cortex-a72 -Wall -fmessage-length=0 -frecord-gcc-switches -MMD"
+    -march=armv8-a+fp+simd -mcpu=cortex-a72 -mtune=cortex-a72 -Wall -fmessage-length=0 -frecord-gcc-switches -MMD -fcommon"
 cp "$B/tinymembench.src/tinymembench" "$B/multichase.src/multichase" "$B/multichase.src/multiload" "$B/"
 cp "$B/meabo.src/meabo.default" "$B/meabo"
