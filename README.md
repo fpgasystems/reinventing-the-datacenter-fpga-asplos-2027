@@ -15,6 +15,8 @@ This repository contains the artifact for the paper *Reinventing the Data Center
 
 [Deployment](#deployment)
 
+[Common issues](#common-issues)
+
 [Long-term artifact availability](#long-term-artifact-availability)
 
 [More information & FAQ](#more-information--faq)
@@ -223,6 +225,34 @@ The steps to follow when deploying an experiment on an independent set-up are:
 3. Insert the driver using `sudo insmod coyote/driver/build/coyote_driver.ko`.
 
 If the driver insertion and bitstream programming went correctly through, the last printed message in `sudo dmesg` should be `probe returning 0`. If you see this, your system is all ready to run the experiment.
+
+## Common issues
+Most problems with building or running Coyote are already covered in [Coyote's FAQ](https://fpgasystems.github.io/Coyote/intro/faq.html), so it is worth checking there first. Additional issues you may encounter specific to Versal devices are:
+
+- **Networking on the V80 and the VCK5000 requires an IP licence.** The V80 uses the DCMAC and the VCK5000 uses the MRMAC, and both need an AMD licence. Without one, Vivado builds the design but refuses to write the device image (PDI), for example:
+  ```
+  ERROR: [Common 17-69] Command failed: This design contains one or more cells for which pdi generation is not permitted:
+  inst_shell/inst_network_top/inst_network_module/cmac_wrapper_inst/inst_design_mrmac/mrmac/inst/i_design_mrmac_mrmac_0_top (design_mrmac_mrmac_0_mrmac_v3_0_0_top)
+  ```
+  After adding the licence, regenerate the IP (re-run `make project` and `make bitgen` in a clean build folder), since the existing netlist was generated without it.
+
+- **The static checkpoints for the Versal devices require Vivado 2024.2 or newer.** By default, Coyote builds only the shell (services and applications) and links it against a prebuilt, routed and locked static layer (`coyote/hw/checkpoints/`). This saves build time and is what allows shells to be swapped at run time, but a checkpoint can only be opened by the Vivado version it was built with or a newer one. With an older Vivado, use the static build flow instead:
+  ```bash
+  cmake ../ -DFDEV_NAME=<v80|vck5000> -DBUILD_STATIC=1 -DBUILD_SHELL=0
+  ```
+  It synthesizes and implements the static layer (PCIe/DMA, CIPS, NoC and reconfiguration logic) from source together with the shell, as one design. It takes longer and produces a full device image, whose shell cannot be swapped with shells built against the prebuilt checkpoint.
+
+- **V80 networking designs can spend hours in placement or report placement errors.** The DCMAC block design uses auto-pipelined AXI-Stream register slices (`rx_reg_slice` and `tx_reg_slice` in `coyote/hw/bd/versal/cr_dcmac.tcl`). In some builds, the placer spends several hours in the *Place Remaining* phase or reports `ERROR: [Place 30-8635] Failed to place some instances in placeRemaining` on these slices. If this happens, try a different Vivado version, or disable auto-pipelining and use a fixed number of register stages instead, e.g. two:
+  ```tcl
+  set_property -dict [list CONFIG.REG_CONFIG {15} CONFIG.NUM_SLR_CROSSINGS {0} CONFIG.PIPELINES_MASTER {2}] $rx_reg_slice
+  ```
+  and the same for `$tx_reg_slice`.
+
+- **PetaLinux (Arm cores, Section 4.1) must match the Vivado release.** The Linux image for the Arm cores (`BUILD_LINUX=1`) is built with PetaLinux, which must be the same release as Vivado (e.g. PetaLinux 2025.2 with Vivado 2025.2). Source its `settings.sh` before running CMake; CMake checks the version and stops if they differ. Additionally:
+  - `/bin/sh` must point to `bash` (on Ubuntu it points to `dash` by default; change it with `sudo dpkg-reconfigure dash`);
+  - the build host must be one of the Linux distributions supported by that PetaLinux release (see AMD's PetaLinux reference guide, UG1144);
+  - PetaLinux downloads its sources from AMD's mirrors, so the build host needs internet access;
+  - the Linux build adds about 16 GB to the build folder.
 
 ## Long-term artifact availability
 Once the artifact is made public, this repository, together with the Coyote branch `artefacts/asplos-2027`, will also be uploaded to [Zenodo](https://zenodo.org/). This repository and its Coyote branch `artefacts/asplos-2027` will remain frozen on GitHub, that is they will not change or receive new Coyote features and/or bug fixes, but instead remain stable to reproduce the exact results from the paper.
