@@ -42,6 +42,7 @@ endif()
 set(BUILD_STATIC 1)
 set(BUILD_SHELL 0)
 set(EN_SHELL_PBLOCK 0)
+set(VCK5000_DDR_LAYOUT performance)
 
 # The software converts cycles with a fixed 4 ns period (CLOCK_PERIOD_NS)
 set(ACLK_F 250)
