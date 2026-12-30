@@ -1,4 +1,6 @@
 /gpu/int_gemm
 /gpu/lt_gemm
+/gpu/swpm
 /results/**/*.log
 /hw/build_hw_*/
+/pm/hw/build_hw*/

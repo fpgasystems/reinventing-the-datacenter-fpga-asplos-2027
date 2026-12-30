@@ -23,7 +23,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 ######################################################################################
-# Host program of the GEMM, one executable per number format (../gemm/<format>)
+# Host programs of the GEMM, one executable per number format (../gemm/<format>), and of the pattern matching (../pm)
 cmake_minimum_required(VERSION 3.16)
 project(gemm)
 
@@ -34,7 +34,7 @@ endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../../../common/cmake/artifact.cmake)
 add_subdirectory(${CYT_DIR}/sw ${CMAKE_BINARY_DIR}/coyote)
 
-message("*** GEMM on the AI Engine [Software] ***")
+message("*** GEMM and pattern matching on the AI Engine [Software] ***")
 
 find_package(Boost REQUIRED COMPONENTS program_options)
 find_package(Threads REQUIRED)
@@ -47,3 +47,8 @@ foreach(FORMAT bf16 i8 i16 i32 fp8)
 endforeach()
 # The int16 graph has two column groups and 6 rows per tile (gemm/i16/aie/config.h), which its gemm_fmt.h does not set
 target_compile_definitions(gemm_i16 PRIVATE GEMM_NCG=2 GEMM_RPT=6)
+
+# Sliding-window pattern matching (../pm)
+add_executable(pm src/pm.cpp)
+target_include_directories(pm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../pm)
+target_link_libraries(pm PRIVATE Coyote Boost::program_options Threads::Threads)
